@@ -21,6 +21,7 @@ export interface PassiveDefinition {
   onThrow?: (state: PassiveState, ball: Ball, variables: Record<string, number>) => void;
   onCollision?: (state: PassiveState, ball: Ball, otherBody: planck.Body, variables: Record<string, number>) => void;
   onHit?: (state: PassiveState, ball: Ball, variables: Record<string, number>) => void;
+  onCatch?: (state: PassiveState, ball: Ball, variables: Record<string, number>) => void;
 
   update?: (state: PassiveState, variables: Record<string, number>) => void;
 }
@@ -56,6 +57,10 @@ export class Passive {
 
   public onHit(state: PassiveState, ball: Ball){
     this.definition.onHit?.(state, ball, this.variables);
+  }
+
+  public onCatch(state: PassiveState, ball: Ball){
+    this.definition.onCatch?.(state, ball, this.variables);
   }
 
 }

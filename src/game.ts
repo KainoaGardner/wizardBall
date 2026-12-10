@@ -48,6 +48,8 @@ import { Passive, type PassiveState } from './passives/passive.ts';
 
 import { combustion, infernalPath, scorch } from './passives/wizards/fire.ts';
 import { frost, frostbite, iceSkates } from './passives/wizards/water.ts';
+import { overcharge, thorns, vitality } from './passives/wizards/parry.ts';
+import { miracle, purification, restoration } from './passives/wizards/light.ts';
 
 export interface GameStatePacket {
   type: "gameState"
@@ -283,9 +285,9 @@ export class Game {
 
     const p1PassiveCon: PlayerPassiveConstruct = {
       slots: new Map([
-        [PASSIVE_SLOT.Passive1, new Passive(frost)],
-        [PASSIVE_SLOT.Passive2, new Passive(frostbite)],
-        // [PASSIVE_SLOT.Passive3, new Passive(infernalPath)],
+        [PASSIVE_SLOT.Passive1, new Passive(purification)],
+        // [PASSIVE_SLOT.Passive2, new Passive(restoration)],
+        // [PASSIVE_SLOT.Passive3, new Passive(miracle)],
       ]),
     };
 
@@ -299,9 +301,9 @@ export class Game {
   
     const p2PassiveCon: PlayerPassiveConstruct = {
       slots: new Map([
-        [PASSIVE_SLOT.Passive1, new Passive(iceSkates)],
-        // [PASSIVE_SLOT.Passive2, new Passive(timeStop)],
-        // [PASSIVE_SLOT.Passive3, new Passive(waterOrb)],
+        // [PASSIVE_SLOT.Passive1, new Passive(overcharge)],
+        // [PASSIVE_SLOT.Passive2, new Passive(vitality)],
+        // [PASSIVE_SLOT.Passive3, new Passive(thorns)],
       ]),
     };
 

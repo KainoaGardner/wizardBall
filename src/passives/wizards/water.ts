@@ -54,6 +54,7 @@ export const frost: PassiveDefinition = {
     for (const player of state.game.getPlayers()){
       if (otherBody === player.getBody()){
         otherPlayer = player; 
+        break;
       }
     }
 
@@ -66,6 +67,7 @@ export const frost: PassiveDefinition = {
     for (const ball of state.game.getBalls()){
       if (otherBody === ball.getBody()){
         otherBall = ball; 
+        break;
       }
     }
 

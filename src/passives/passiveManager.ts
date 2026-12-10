@@ -67,4 +67,10 @@ export class PassiveManager {
     }
   }
 
+  public onCatch(state: PassiveState, ball: Ball){
+    for (const passive of this.slots.values()){
+      passive.onCatch(state, ball);
+    }
+  }
+
 }

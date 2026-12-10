@@ -367,7 +367,7 @@ export class Player {
     this.catchCooldown = Math.max(this.catchCooldown - 1, 0);
   }
 
-  private catchBall(inputKeys: InputKeys, balls: Ball[]){
+  private catchBall(inputKeys: InputKeys, state: PassiveState, balls: Ball[]){
     this.catchUpdate();
 
     if (this.holding !== null || !inputKeys.catch) return;
@@ -410,8 +410,11 @@ export class Player {
 
     if (!caughtBall) return;
 
+    this.passiveManager.onCatch(state, caughtBall);
+
     this.holding = caughtBall;
     this.holding.pickup(this, this.side, this.color);
+
   }
 
   private pickupBall(ball: Ball){
@@ -622,7 +625,7 @@ export class Player {
     this.updateHeld();
     this.throwBall(keyInput, state);
     this.dropBall(keyInput);
-    this.catchBall(keyInput, game.getBalls());
+    this.catchBall(keyInput, state, game.getBalls());
   }
 
   public updateRender() {

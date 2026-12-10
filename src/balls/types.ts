@@ -67,6 +67,7 @@ export enum BALL_EFFECT {
   FirePath,
   Frost,
   Freeze,
+  Purify,
 };
 
 export interface BallEffect {
