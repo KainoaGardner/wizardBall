@@ -1,15 +1,12 @@
 import { Ability } from "./ability";
-import type { AbilityDefinition, AbilityState } from "./ability";
+import type { AbilityState } from "./ability";
 
-import { Ball } from '../balls/ball.ts';
-import { Player } from '../player/player.ts';
 import { STEP } from "../utils/global.ts";
-
-import { BallFactory } from '../balls/ballFactory.ts';
 
 export enum ABILITY_SLOT {
   Ability1 = "ability1",
   Ability2 = "ability2",
+  Ability3 = "ability3",
 }
 
 export class AbilityManager {

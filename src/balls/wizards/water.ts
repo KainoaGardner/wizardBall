@@ -63,7 +63,7 @@ export class WaterBall extends Ball {
     
       ball.kill();
       const ballDamage = ball.getDamage();
-      this.setExtraDamage(this.getExtraDamage() + ballDamage * ABSORB_AMOUNT);
+      this.setDamage(this.getBaseDamage() + ballDamage * ABSORB_AMOUNT);
 
       const ballSize = ball.getSize();
       this.setSize(this.getSize() + ballSize * ABSORB_AMOUNT);

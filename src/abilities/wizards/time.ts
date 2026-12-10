@@ -12,9 +12,9 @@
 
 import type { AbilityDefinition, AbilityState } from "../ability";
 import type { BallConstruct, BallTypeConstruct } from '../../balls/types.ts';
-import { BALL_TYPE, NORMAL_BALL_TYPE_CONST, BALL_STATE } from '../../balls/types.ts';
+import { BALL_STATE } from '../../balls/types.ts';
 
-import { PLAY_WIDTH, PLAY_HEIGHT, PIXELS_PER_UNIT, TEAM_SIDE, MID_WALL_THICKNESS, FREEZE_TYPE, SLEEP_TYPE } from '../../utils/global.ts';
+import { FREEZE_TYPE, SLEEP_TYPE } from '../../utils/global.ts';
 
 export const REWIND_FRAME_SIZE = 60 * 1;
 export const TIME_STOP_DURATION = 60 * 5;
@@ -65,7 +65,7 @@ export const timeStop: AbilityDefinition = {
 export const rewind: AbilityDefinition = {
   id: "rewind",
   name: "Rewind",
-  description: "Apply force to all your active balls, pulling them toward your position.",
+  description: "Rewinds your position to where you were a few seconds ago.",
   cooldown: 10,
 
   activate(state: AbilityState, variables: Record<string, number>): boolean {
@@ -80,9 +80,6 @@ export const rewind: AbilityDefinition = {
     
     return true;  
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-  }
 }
 
 export const revert: AbilityDefinition = {
@@ -133,7 +130,4 @@ export const revert: AbilityDefinition = {
 
     return true;  
 },
-
-  update(state: AbilityState, variables: Record<string, number>){
-  }
 }

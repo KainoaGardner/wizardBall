@@ -50,10 +50,6 @@ export const earthWall: AbilityDefinition = {
     return true;
 
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-
-  }
 }
 
 export const colossus: AbilityDefinition = {
@@ -87,10 +83,6 @@ export const colossus: AbilityDefinition = {
 
     return true;
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-
-  }
 }
 
 export const earthquake: AbilityDefinition = {
@@ -109,8 +101,4 @@ export const earthquake: AbilityDefinition = {
 
     return true;
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-
-  }
 }

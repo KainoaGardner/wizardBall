@@ -8,27 +8,15 @@
 //
 // 3.Supernova:
 //   charge fireball insta explode on impact (cant bounce big explosion)
-//
-// -PASSIVE
-// 1. Scorch: 
-//   burn damage on ball
-//
-// 2. Combustion: 
-//   balls explode on every impact (cant bounce small explosion)
-//
-// 3. Scorching Path: 
-//   ball burn trail
-
-
 
 import type { AbilityDefinition, AbilityState } from "../ability";
 import type { BallConstruct } from '../../balls/types.ts';
 import { BALL_TYPE, NORMAL_BALL_TYPE_CONST, BALL_STATE } from '../../balls/types.ts';
 
 export enum EXPLOSION_SIZE {
-  Small = 25,
-  Medium = 50,
-  Large = 100,
+  Small = 3.0,
+  Medium = 5.0,
+  Large = 10.0,
 }
 
 export const armageddon: AbilityDefinition = {
@@ -51,10 +39,6 @@ export const armageddon: AbilityDefinition = {
 
     return count > 0;
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-
-  }
 }
 
 export const firestorm: AbilityDefinition = {
@@ -88,10 +72,6 @@ export const firestorm: AbilityDefinition = {
 
     return true;
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-
-  }
 }
 
 export const supernova: AbilityDefinition = {
@@ -125,8 +105,4 @@ export const supernova: AbilityDefinition = {
 
     return true;
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-
-  }
 }

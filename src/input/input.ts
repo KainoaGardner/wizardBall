@@ -10,6 +10,7 @@ interface InputKeys {
   catch: boolean;
   ability1: boolean;
   ability2: boolean;
+  ability3: boolean;
   reset: boolean;
 }
 
@@ -29,6 +30,7 @@ export class Input {
     catch: false,
     ability1: false,
     ability2: false,
+    ability3: false,
     reset: false,
   };
 
@@ -53,8 +55,9 @@ export class Input {
       if (e.key === 'a') this.localInput.left = true;
       if (e.key === 'd') this.localInput.right = true;
       if (e.key === ' ') this.localInput.catch = true;
-      if (e.key === 'q') this.localInput.ability1 = true;
-      if (e.key === 'e') this.localInput.ability2 = true;
+      if (e.key === '1') this.localInput.ability1 = true;
+      if (e.key === '2') this.localInput.ability2 = true;
+      if (e.key === '3') this.localInput.ability3 = true;
       if (e.key === 'v') this.localInput.reset = true;
     });
   
@@ -64,8 +67,9 @@ export class Input {
       if (e.key === 'a') this.localInput.left = false;
       if (e.key === 'd') this.localInput.right = false;
       if (e.key === ' ') this.localInput.catch = false;
-      if (e.key === 'q') this.localInput.ability1 = false;
-      if (e.key === 'e') this.localInput.ability2 = false;
+      if (e.key === '1') this.localInput.ability1 = false;
+      if (e.key === '2') this.localInput.ability2 = false;
+      if (e.key === '3') this.localInput.ability3 = false;
       if (e.key === 'v') this.localInput.reset = false;
     });   
   }

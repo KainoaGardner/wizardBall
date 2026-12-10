@@ -20,15 +20,20 @@ export class Explosion {
       const dx = playerPos.x - this.x;
       const dy = playerPos.y - this.y;
 
-      const dist = dx * dx + dy * dy;
-      const normalDist = Math.min(dist / this.size, 1);
-      const falloff = Math.exp(-3 * normalDist);
-      const force = this.force * falloff;
+      let dist = dx * dx + dy * dy;
+
+      if (dist === 0) dist = 0.01;
+
+      const normalDist = dist / (this.force * this.force);
+      const damage = (this.force * 10) / (1 + 100 * normalDist * normalDist);
+      const force = this.force * (damage / 10);
+
       const dirX = dx / dist;
       const dirY = dy / dist;
     
+      console.log(dist, damage)
       player.setKnockbackSpeed(dirX * force, dirY * force);
-      player.takeDamage(force);
+      player.takeDamage(damage);
     }
 
     for (const ball of balls){
@@ -36,13 +41,17 @@ export class Explosion {
       const dx = ballPos.x - this.x;
       const dy = ballPos.y - this.y;
 
-      const dist = dx * dx + dy * dy;
-      const normalDist = Math.min(dist / this.size, 1);
-      const falloff = Math.exp(-3 * normalDist);
-      const force = this.force * falloff;
+      let dist = dx * dx + dy * dy;
+
+      const normalDist = dist / (this.force * this.force);
+      const damage = (this.force * 10) / (1 + 100 * normalDist * normalDist);
+      const force = this.force * (damage / 10);
+  
+      if (dist === 0) dist = 0.01;
+
       const dirX = dx / dist;
       const dirY = dy / dist;
-
+    
       ball.setKnockbackSpeed(dirX * force, dirY * force);
     }
   }

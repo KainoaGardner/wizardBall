@@ -17,8 +17,7 @@ import { PLAY_WIDTH, PLAY_HEIGHT, PIXELS_PER_UNIT, TEAM_SIDE, MID_WALL_THICKNESS
 import { Ball } from "../../balls/ball.ts";
 
 import type { BallConstruct, BallTypeConstruct } from '../../balls/types.ts';
-import { BALL_TYPE, NORMAL_BALL_TYPE_CONST, BALL_STATE } from '../../balls/types.ts';
-
+import { BALL_STATE } from '../../balls/types.ts';
 
 export const INVIS_DURATION = 60 * 3;
 
@@ -26,7 +25,7 @@ export const INVIS_DURATION = 60 * 3;
 export const shadowCast: AbilityDefinition = {
   id: "shadowcast",
   name: "Shadow Cast",
-  description: "",
+  description: "Repeats your last ball throw, recreating its trajectory and direction.",
   cooldown: 15,
 
   activate(state: AbilityState, variables: Record<string, number>): boolean {
@@ -60,9 +59,6 @@ export const shadowCast: AbilityDefinition = {
 
     return true;
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-  }
 }
 
 export const vanish: AbilityDefinition = {
@@ -158,7 +154,4 @@ export const shadowStep: AbilityDefinition = {
     player.setPosition(blinkPos.x, blinkPos.y);
     return true;
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-  }
 }

@@ -8,10 +8,11 @@ import { FREEZE_TYPE, PIXELS_PER_UNIT, SLEEP_TYPE, TEAM_SIDE } from '../utils/gl
 import { COLLISION_GROUPS } from '../utils/physics.ts';
 
 import { BALL_TYPE, BALL_STATE } from './types.ts';
-import type { BallConstruct, BallState, BallTypeConstruct, BasicBallState } from './types.ts';
+import type { BallConstruct, BallState, BallTypeConstruct, BasicBallState, BALL_EFFECT, BallEffect } from './types.ts';
 
 import { Explosion } from '../abilities/wizards/explosion.ts';
 import { Player } from '../player/player.ts';
+import type { PassiveState } from '../passives/passive.ts';
 
 const BALL_RESET_SPEED = 5; 
 const BALL_THROW_SPEED = 100.0;
@@ -33,9 +34,14 @@ export class Ball {
   protected side: TEAM_SIDE;
 
   private heldBy: Player | null = null;
+  private lastHeld: Player | null = null;
 
   private damage: number;
   private extraDamage: number = 0;
+
+  // private burnDamage: number = 0;
+  // private collisionExplode: boolean = false;
+
   private speed: number;
 
   private freezeDuration: number = 0;
@@ -52,6 +58,7 @@ export class Ball {
   protected resetX: number;
   protected resetY: number;
   private resetSize: number;
+  private resetDamage: number;
 
   private pickupCooldown: number = 0;
 
@@ -63,6 +70,8 @@ export class Ball {
 
   protected justGrabbed: boolean = false;
   protected justHit: boolean = false;
+
+  private effects: Map<BALL_EFFECT, Record<string, number>> = new Map();
 
   constructor(
     id: number,
@@ -100,12 +109,14 @@ export class Ball {
     this.resetX = ball.x / PIXELS_PER_UNIT;
     this.resetY = ball.y / PIXELS_PER_UNIT;
     this.resetSize = ballTypeConst.size;
+    this.resetDamage = ballTypeConst.damage;
   }
 
   public reset(){
     this.setPosition(this.resetX, this.resetY);
     this.setVelocity(0, 0);
     this.size = this.resetSize;
+    this.damage = this.resetDamage;
     this.resetBall(); 
   }
 
@@ -140,6 +151,7 @@ export class Ball {
       this.heldBy.setHolding(null);
     }
     this.heldBy = null;
+    this.lastHeld = null;
   }
 
   public getContainer(): Container {
@@ -154,10 +166,13 @@ export class Ball {
     return this.side;
   }
 
+  public getLastHeld(){
+    return this.lastHeld;
+  }
+
   public setSide(side: TEAM_SIDE){
     this.side = side;
   }
-
 
   public getSpeed(){
     return this.speed;
@@ -167,6 +182,17 @@ export class Ball {
     this.speed = speed;
   }
 
+  public setEffect(id: BALL_EFFECT, variables: Record<string, number> = {}){
+    this.effects.set(id, variables);
+  }
+
+  public hasEffect(id: BALL_EFFECT){
+    return this.effects.has(id);
+  }
+
+  public removeEffect(id: BALL_EFFECT){
+    this.effects.delete(id);
+  }
 
   public getBody(){
     return this.body; 
@@ -383,6 +409,7 @@ export class Ball {
     this.setColor(color);
     this.applyPickupcooldown();
     this.heldBy = player;
+    this.lastHeld = player;
     this.justGrabbed = true;
   }
   
@@ -422,8 +449,6 @@ export class Ball {
 
     if (this.state !== BALL_STATE.Thrown){
       this.parried = false;
-      this.extraDamage = Math.max(this.extraDamage - this.parryDamage, 0);
-      this.parryDamage = 0;
     }
   }
 
@@ -456,6 +481,8 @@ export class Ball {
     this.setColor(this.defaultColor);
     this.applyPickupcooldown();
     this.heldBy = null;
+    this.lastHeld = null;
+    this.extraDamage = 0;
   }
 
   public updateRender() {
@@ -466,8 +493,15 @@ export class Ball {
     
   }
 
-  public handleCollision(otherBody: planck.Body){
+  public handleCollision(otherBody: planck.Body, state: PassiveState){
+    if (!this.lastHeld) return;
 
+    state.playerId = this.lastHeld.getId();
+    const player = state.game.getPlayers().find(p => p.getId() === state.playerId);
+    if (!player) return;
+    const passiveManager = player.getPassiveManager();
+
+    passiveManager.onCollision(state, this, otherBody);
   }
   
   public drop(){
@@ -492,7 +526,6 @@ export class Ball {
     this.setColor(color);
     this.heldBy = null;
     this.parried = true;
-    this.parryDamage = extraDamage;
     this.extraDamage += extraDamage;
 
     const direction = new planck.Vec2(Math.cos(angle), Math.sin(angle));

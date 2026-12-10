@@ -2,7 +2,7 @@ import planck from 'planck';
 import type { Application } from 'pixi.js';
 import type { Physics } from '../../utils/physics.ts';
 
-import { TEAM_SIDE } from '../../utils/global.ts';
+import { SLEEP_TYPE, TEAM_SIDE } from '../../utils/global.ts';
 
 import { Ball } from '../../balls/ball.ts';
 
@@ -31,7 +31,7 @@ export class WallBall extends Ball {
 
     const body = this.getBody();
     body.setType("static");
-    this.setSleep(true);
+    this.setSleep(SLEEP_TYPE.Ice);
   }
 
   public override update(dt: number){

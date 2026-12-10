@@ -50,13 +50,8 @@ export const celestialRing: AbilityDefinition = {
       state.game.getPendingBalls().push(ball)
     }
     
-
     return true;
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-
-  }
 }
 
 export const reflection: AbilityDefinition = {
@@ -89,10 +84,6 @@ export const reflection: AbilityDefinition = {
     copyBall.setSize(heldBall.getSize());
     return true;
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-
-  }
 }
 
 export const holyJudgment: AbilityDefinition = {
@@ -112,7 +103,4 @@ export const holyJudgment: AbilityDefinition = {
     return true;
 
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-  }
 }

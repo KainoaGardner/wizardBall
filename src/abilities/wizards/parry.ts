@@ -12,7 +12,7 @@
 
 import planck from 'planck';
 import type { AbilityDefinition, AbilityState } from "../ability";
-import { BALL_TYPE, NORMAL_BALL_TYPE_CONST, BALL_STATE } from '../../balls/types.ts';
+import { BALL_STATE } from '../../balls/types.ts';
 import { Ball } from '../../balls/ball.ts';
 
 import { PIXELS_PER_UNIT } from '../../utils/global.ts';
@@ -98,9 +98,6 @@ export const counter: AbilityDefinition = {
     parryBall.parry(speed * PARRY_BOOST, angle, player.getColor(), parryBall.getDamage() * PARRY_BOOST);
     return true;  
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-  }
 }
 
 export const redirect: AbilityDefinition = {
@@ -112,7 +109,6 @@ export const redirect: AbilityDefinition = {
     timeCounter: 0,
     angle: 0,
   },
-
 
   activate(state: AbilityState, variables: Record<string, number>): boolean {
     const player = state.game.getPlayers().find(p => p.getId() === state.playerId);
@@ -185,8 +181,5 @@ export const evasion: AbilityDefinition = {
     player.setInvincible(EVASION_TIME);
 
     return true;  
-},
-
-  update(state: AbilityState, variables: Record<string, number>){
-  }
+  },
 }

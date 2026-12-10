@@ -15,8 +15,12 @@ import { FREEZE_TYPE, PIXELS_PER_UNIT, SLEEP_TYPE, TEAM_SIDE } from '../utils/gl
 
 import { AbilityManager } from '../abilities/abilityManager';
 import { ABILITY_SLOT } from '../abilities/abilityManager';
-
 import type { Ability, AbilityDefinition, AbilityState } from "../abilities/ability";
+
+import { PassiveManager } from '../passives/passiveManager';
+import { PASSIVE_SLOT } from '../passives/passiveManager';
+import type { Passive, PassiveDefinition, PassiveState } from "../passives/passive";
+
 import { BallFactory } from '../balls/ballFactory.ts';
 import { shadowCast } from '../abilities/wizards/shadow.ts';
 import { REWIND_FRAME_SIZE } from '../abilities/wizards/time.ts';
@@ -26,6 +30,8 @@ export const DEFAULT_HEALTH = 100;
 const CATCH_SQUARED_DIST = 3;
 const CATCH_ANGLE_BOUNDS = Math.PI / 8;
 const CATCH_COOLDOWN = 30;
+
+const BURN_TICK_COUNT = 5;
 
 export interface PlayerState {
   id: number;
@@ -49,6 +55,10 @@ export interface PlayerAbilityConstruct {
   slots: Map<ABILITY_SLOT, Ability>;
 }
 
+export interface PlayerPassiveConstruct {
+  slots: Map<PASSIVE_SLOT, Passive>;
+}
+
 export interface PlayerConstruct {
   id: PLAYER_ID,
   x: number,
@@ -67,6 +77,7 @@ export class Player {
   private sprite: Sprite;
   private body: planck.Body;
   private abilityManager: AbilityManager;
+  private passiveManager: PassiveManager;
 
   private size: number;
   private color: number;
@@ -81,6 +92,9 @@ export class Player {
   private invisible: boolean = false;
 
   private side: TEAM_SIDE;
+
+  private burnDamage: number = 0;
+  private burnTick: number = BURN_TICK_COUNT;
 
   private knockbackSpeedX: number = 0;
   private knockbackSpeedY: number = 0;
@@ -113,6 +127,7 @@ export class Player {
   constructor(
     p: PlayerConstruct,
     abilities: PlayerAbilityConstruct,
+    passives: PlayerPassiveConstruct,
     physics: Physics, 
     app: Application,
   ) {
@@ -148,6 +163,7 @@ export class Player {
     this.resetHealth = p.health;
 
     this.abilityManager = new AbilityManager(abilities.slots);
+    this.passiveManager = new PassiveManager(passives.slots);
   }
 
   public reset(){
@@ -155,6 +171,8 @@ export class Player {
     this.setPosition(this.resetX, this.resetY);
     this.setVelocity(0, 0);
     this.health = this.resetHealth;
+    this.burnDamage = 0;
+    this.burnTick = BURN_TICK_COUNT;
   }
 
   public getId(){
@@ -179,6 +197,14 @@ export class Player {
 
   public getHolding(){
     return this.holding;
+  }
+
+  public getBurnDamage(){
+    return this.burnDamage;
+  }
+
+  public setBurnDamage(damage: number){
+    this.burnDamage = damage;
   }
 
   public getSleep(){
@@ -278,6 +304,15 @@ export class Player {
     this.speed = speed;
   }
 
+  public getAirResist(){
+    return this.airResist;
+  }
+
+  public setAirResist(airResist: number){
+    this.airResist = airResist;
+    this.body.setLinearDamping(this.airResist);
+  }
+
   public getSpeed(){
     return this.speed;
   }
@@ -290,6 +325,9 @@ export class Player {
     return this.abilityManager;
   }
 
+  public getPassiveManager(){
+    return this.passiveManager;
+  }
 
   public setVelocity(vx: number, vy: number){
     this.body.setLinearVelocity(new planck.Vec2(vx, vy));
@@ -297,17 +335,22 @@ export class Player {
 
   public takeDamage(damage: number){
     if (this.invincibleDuration) return;
+    
     this.health = Math.min(Math.max(this.health - damage, 0), this.resetHealth); 
   }
 
-  private hit(ball: Ball){
+  private hit(state: PassiveState, ball: Ball){
     if (ball.getSleep()) return;
     if (!(ball.getState() === BALL_STATE.Thrown && ball.getSide() !== this.side)) return;
 
-    
+    const lastHeld = ball.getLastHeld();
     this.takeDamage(ball.getDamage());
     ball.setJustHit();
     ball.resetBall();
+
+    if (!lastHeld) return;
+  
+    lastHeld.passiveManager.onHit(state, ball);
   }
 
   private updateAngle(mousePos: InputMouse){
@@ -396,12 +439,13 @@ export class Player {
     this.lastThrow.vy = vel.y;
   }
 
-  private throwBall(inputKeys: InputKeys){
+  private throwBall(inputKeys: InputKeys, state: PassiveState){
     if (!this.holding || !inputKeys.throw) return;
     
     const ball = this.holding;
     this.holding = null;
     ball.throw(this.body.getAngle(), this.color);
+    this.passiveManager.onThrow(state, ball)
 
     this.setLastThrow(ball);
   }
@@ -415,7 +459,8 @@ export class Player {
     this.holding = null;
   }
 
-  public handleCollision(otherBody: planck.Body, balls: Ball[]){
+  public handleCollision(otherBody: planck.Body, balls: Ball[], state: PassiveState){
+    state.playerId = this.id;
     const ball = balls.find(
       ball => ball.getBody() === otherBody
     );
@@ -423,7 +468,7 @@ export class Player {
     if (!ball) return;
 
     this.pickupBall(ball);
-    this.hit(ball);
+    this.hit(state, ball);
   }
 
   private setFrozenVelocity(x: number, y: number){
@@ -516,7 +561,15 @@ export class Player {
       this.abilityManager.activate(ABILITY_SLOT.Ability2, state);
     }
 
+    if (keyInput.ability3){
+      this.abilityManager.activate(ABILITY_SLOT.Ability3, state);
+    }
+
     this.abilityManager.update(state);
+  }
+
+  private updatePassive(state: AbilityState){
+    this.passiveManager.update(state);
   }
 
   public updateInvis(side: TEAM_SIDE){
@@ -539,6 +592,17 @@ export class Player {
 
   }
 
+  public updateBurnDamage(){
+    if (this.burnDamage <= 0) return;
+
+    this.burnTick--;
+    if (this.burnTick > 0) return;
+    this.takeDamage(1);
+    this.burnDamage--;
+
+    this.burnTick = BURN_TICK_COUNT;
+  }
+
   public update(keyInput: InputKeys, mouseInput: InputMouse, game: Game, dt: number){
     const state: AbilityState = {
       game: game,
@@ -546,14 +610,17 @@ export class Player {
     };
 
     this.updateFreeze();
-    if (this.sleep === SLEEP_TYPE.Time) return;
+    if (this.sleep === SLEEP_TYPE.Time || this.sleep === SLEEP_TYPE.Ice) return;
+
     this.updateMove(dt, keyInput);
     this.updatePosHistory();
     this.updateAbility(keyInput, state);
+    this.updatePassive(state);
     this.updateIncvincible();
+    this.updateBurnDamage();
     this.updateAngle(mouseInput);
     this.updateHeld();
-    this.throwBall(keyInput);
+    this.throwBall(keyInput, state);
     this.dropBall(keyInput);
     this.catchBall(keyInput, game.getBalls());
   }

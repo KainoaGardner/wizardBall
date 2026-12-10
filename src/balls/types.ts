@@ -61,6 +61,19 @@ export interface BallTypeConstruct {
   type: BALL_TYPE;
 }
 
+export enum BALL_EFFECT {
+  Burn,
+  Explosion,
+  FirePath,
+  Frost,
+  Freeze,
+};
+
+export interface BallEffect {
+  id: BALL_EFFECT;
+  variables?: Record<string, number>;
+}
+
 export enum BALL_STATE {
   Neutral,
   Held,

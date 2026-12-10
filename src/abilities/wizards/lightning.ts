@@ -52,10 +52,6 @@ export const thunderbolt: AbilityDefinition = {
 
     return true;
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-
-  }
 }
 
 export const blink: AbilityDefinition = {
@@ -88,10 +84,6 @@ export const blink: AbilityDefinition = {
     player.setPosition(blinkPos.x, blinkPos.y);
     return true;
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-
-  }
 }
 
 export const blitz: AbilityDefinition = {

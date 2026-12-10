@@ -11,7 +11,7 @@ import { Input } from './input/input.ts';
 import type { InputKeys, InputMouse } from './input/input.ts';
 
 import { Player, DEFAULT_HEALTH, PLAYER_ID } from './player/player.ts';
-import type { PlayerConstruct, PlayerAbilityConstruct, PlayerState } from './player/player.ts';
+import type { PlayerConstruct, PlayerAbilityConstruct, PlayerState, PlayerPassiveConstruct } from './player/player.ts';
 
 import { Ball } from './balls/ball.ts';
 
@@ -28,9 +28,10 @@ import { BallCallbacks } from './balls/ballCallbacks.ts';
 
 import { Explosion } from './abilities/wizards/explosion.ts';
 import { WallBall } from './balls/wizards/earth.ts';
-import { Ability } from './abilities/ability.ts';
 
+import { Ability } from './abilities/ability.ts';
 import { ABILITY_SLOT } from './abilities/abilityManager.ts';
+
 import { armageddon, firestorm, supernova } from './abilities/wizards/fire.ts';
 import { earthWall, earthquake, colossus } from './abilities/wizards/earth.ts';
 import { blink, blitz, thunderbolt } from './abilities/wizards/lightning.ts';
@@ -42,6 +43,11 @@ import { shadowCast, shadowStep, vanish } from './abilities/wizards/shadow.ts';
 import { revert, rewind, timeStop } from './abilities/wizards/time.ts';
 import { counter, evasion, redirect } from './abilities/wizards/parry.ts';
 
+import { PASSIVE_SLOT } from './passives/passiveManager.ts';
+import { Passive, type PassiveState } from './passives/passive.ts';
+
+import { combustion, infernalPath, scorch } from './passives/wizards/fire.ts';
+import { frost, frostbite, iceSkates } from './passives/wizards/water.ts';
 
 export interface GameStatePacket {
   type: "gameState"
@@ -100,7 +106,7 @@ export class Game {
     this.createPlayers();
     this.createBalls();
     this.createUI();
-    this.handleCollision();
+    this.handlePhysicsCollision();
   }
 
 
@@ -271,6 +277,15 @@ export class Game {
       slots: new Map([
         [ABILITY_SLOT.Ability1, new Ability(supernova)],
         [ABILITY_SLOT.Ability2, new Ability(timeStop)],
+        [ABILITY_SLOT.Ability3, new Ability(waterOrb)],
+      ]),
+    };
+
+    const p1PassiveCon: PlayerPassiveConstruct = {
+      slots: new Map([
+        [PASSIVE_SLOT.Passive1, new Passive(frost)],
+        [PASSIVE_SLOT.Passive2, new Passive(frostbite)],
+        // [PASSIVE_SLOT.Passive3, new Passive(infernalPath)],
       ]),
     };
 
@@ -278,9 +293,18 @@ export class Game {
       slots: new Map([
         [ABILITY_SLOT.Ability1, new Ability(counter)],
         [ABILITY_SLOT.Ability2, new Ability(redirect)],
+        [ABILITY_SLOT.Ability2, new Ability(evasion)],
       ]),
     };
   
+    const p2PassiveCon: PlayerPassiveConstruct = {
+      slots: new Map([
+        [PASSIVE_SLOT.Passive1, new Passive(iceSkates)],
+        // [PASSIVE_SLOT.Passive2, new Passive(timeStop)],
+        // [PASSIVE_SLOT.Passive3, new Passive(waterOrb)],
+      ]),
+    };
+
     const p2Con: PlayerConstruct = {
       id: PLAYER_ID.P2,
       x: GAME_WIDTH / 3,
@@ -293,13 +317,22 @@ export class Game {
       health: DEFAULT_HEALTH,
     }
   
-    const p1 = new Player(p1Con, p1AbilityCon, this.physics, this.app);
+    const p1 = new Player(p1Con, p1AbilityCon, p1PassiveCon, this.physics, this.app);
     this.worldContainer.addChild(p1.getContainer());
     this.players.push(p1);
   
-    const p2 = new Player(p2Con, p2AbilityCon, this.physics, this.app);
+    const p2 = new Player(p2Con, p2AbilityCon, p2PassiveCon, this.physics, this.app);
     this.worldContainer.addChild(p2.getContainer());
     this.players.push(p2);
+
+    for (const player of this.players){
+      const state: PassiveState = {
+        game: this,
+        playerId: player.getId(),
+      };
+
+      player.getPassiveManager().equip(state);
+    }
   }
 
   private createBalls(){
@@ -411,31 +444,41 @@ export class Game {
     this.UI.setUIState(state.ui);
   }
 
-  private handleCollision(){
+  private handlePhysicsCollision(){
     this.physics.getWorld().on("begin-contact", (contact) => {
-      this.handlePlayerCollision(contact);
+      this.handleCollision(contact);
     });
   }
 
-  private handlePlayerCollision(contact: planck.Contact){
+  private handleCollision(contact: planck.Contact){
     const bodyA = contact.getFixtureA().getBody();
     const bodyB = contact.getFixtureB().getBody();
 
     for (const player of this.players){
+      const state: PassiveState = {
+        game: this,
+        playerId: 0,
+      };
+
       if (bodyA === player.getBody()){
-        player.handleCollision(bodyB, this.balls);
+        player.handleCollision(bodyB, this.balls, state);
       }
       if (bodyB === player.getBody()){
-        player.handleCollision(bodyA, this.balls);
+        player.handleCollision(bodyA, this.balls, state);
       }
     }
 
     for (const ball of this.balls){
+      const state: PassiveState = {
+        game: this,
+        playerId: 0,
+      };
+
       if (bodyA === ball.getBody()){
-        ball.handleCollision(bodyB);
+        ball.handleCollision(bodyB, state);
       }
       if (bodyB === ball.getBody()){
-        ball.handleCollision(bodyA);
+        ball.handleCollision(bodyA, state);
       }
     }
   }

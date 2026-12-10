@@ -51,7 +51,7 @@ export class BallFactory {
         result = new BoltBall(this.ballId, ball, ballTypeConst, this.physics, this.app);
         break;
       case BALL_TYPE.Water:
-        result = new WaterBall(this.ballId, ball, ballTypeConst, this.physics, this.app, this.balls);
+        result = new WaterBall(this.ballId, ball, ballTypeConst, this.physics, this.app);
         break;
 
       default:

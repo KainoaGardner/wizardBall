@@ -140,7 +140,4 @@ export const windburst: AbilityDefinition = {
 
     return true;
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-  }
 }

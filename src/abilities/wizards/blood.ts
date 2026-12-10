@@ -35,9 +35,6 @@ export const bloodTransfusion: AbilityDefinition = {
     player.takeDamage(HEALTH_PER_COOLDOWN);
     return true;
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-  }
 }
 
 export const vitalityDrain: AbilityDefinition = {
@@ -59,10 +56,6 @@ export const vitalityDrain: AbilityDefinition = {
     player.takeDamage(-ballDamage);
     return true;
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-
-  }
 }
 
 export const bloodlust: AbilityDefinition = {
@@ -78,13 +71,10 @@ export const bloodlust: AbilityDefinition = {
     const heldBall = player.getHolding()
     if (!heldBall) return false;
 
-    const ballExtraDamage = heldBall.getExtraDamage();
+    const ballDamage = heldBall.getDamage();
 
     player.takeDamage(HEALTH_PER_DAMAGE);
-    heldBall.setExtraDamage(ballExtraDamage + HEALTH_PER_DAMAGE);
+    heldBall.setDamage(ballDamage + HEALTH_PER_DAMAGE);
     return true;
   },
-
-  update(state: AbilityState, variables: Record<string, number>){
-  }
 }
