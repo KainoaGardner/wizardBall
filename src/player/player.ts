@@ -239,6 +239,22 @@ export class Player {
     this.invisible = invis; 
   }
 
+  public getHealth(){
+    return this.health;
+  }
+
+  public getResetHealth(){
+    return this.resetHealth;
+  }
+
+  public setHealth(health: number){
+    this.health = health;
+  }
+
+  public setResetHealth(health: number){
+    this.health = health;
+  }
+
   public getPlayerState(): PlayerState {
     const pos = this.body.getPosition();
     const vel = this.body.getLinearVelocity();
