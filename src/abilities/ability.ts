@@ -19,7 +19,6 @@ export interface AbilityDefinition {
 
 export class Ability {
   private definition: AbilityDefinition;
-  private cooldownRemaining: number = 0;
   private variables: Record<string, number> = {};
 
   constructor(definition: AbilityDefinition){
@@ -32,17 +31,13 @@ export class Ability {
   }
 
   public activate(state: AbilityState): boolean{
-    if (this.cooldownRemaining > 0) return false;
-    
     const result = this.definition.activate?.(state, this.variables);
     if (!result) return false;
 
-    this.cooldownRemaining = this.definition.cooldown;
     return true;
   }
 
   public update(state: AbilityState){
-    this.cooldownRemaining = Math.max(0, this.cooldownRemaining - 1);
     this.definition.update?.(state, this.variables);
   }
 }

@@ -17,17 +17,18 @@ export class AbilityManager {
     this.slots = slots;
   }
 
-  public activate(slot: ABILITY_SLOT, state: AbilityState){
+  public activate(slot: ABILITY_SLOT, state: AbilityState): boolean{
     const ability = this.slots.get(slot);
-    if (!ability) return;
+    if (!ability) return false;
 
     const cooldown = this.cooldowns.get(ability.getDefinition().id) ?? 0;
-    if (cooldown > 0) return;
+    if (cooldown > 0) return false;
     
     const used = ability.activate(state);
-    if (!used) return; 
+    if (!used) return false; 
 
     this.cooldowns.set(ability.getDefinition().id, ability.getDefinition().cooldown * (1 / STEP))
+    return true;
   }
 
   public update(state: AbilityState){
@@ -44,6 +45,13 @@ export class AbilityManager {
 
   public getCooldowns(){
     return this.cooldowns;
+  }
+
+  public setCooldown(abilitySlot: ABILITY_SLOT, cooldown: number){
+    const ability = this.slots.get(abilitySlot);
+    if (!ability) return;
+
+    this.cooldowns.set(ability.getDefinition().id, cooldown);
   }
 
   public hasAbility(id: string){

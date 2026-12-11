@@ -50,6 +50,11 @@ import { combustion, infernalPath, scorch } from './passives/wizards/fire.ts';
 import { frost, frostbite, iceSkates } from './passives/wizards/water.ts';
 import { overcharge, thorns, vitality } from './passives/wizards/parry.ts';
 import { miracle, purification, restoration } from './passives/wizards/light.ts';
+import { boulder, heavyweight, ironskin } from './passives/wizards/earth.ts';
+import { flash, surge, voltage } from './passives/wizards/lightning.ts';
+import { cyclone, gust, tempest } from './passives/wizards/wind.ts';
+import { borrowedTime, chronomancy, paradox } from './passives/wizards/time.ts';
+import { illusion, spectral } from './passives/wizards/shadow.ts';
 
 export interface GameStatePacket {
   type: "gameState"
@@ -285,15 +290,15 @@ export class Game {
 
     const p1PassiveCon: PlayerPassiveConstruct = {
       slots: new Map([
-        [PASSIVE_SLOT.Passive1, new Passive(purification)],
-        // [PASSIVE_SLOT.Passive2, new Passive(restoration)],
-        // [PASSIVE_SLOT.Passive3, new Passive(miracle)],
+        [PASSIVE_SLOT.Passive1, new Passive(illusion)],
+        // [PASSIVE_SLOT.Passive2, new Passive(illusion)],
+        // [PASSIVE_SLOT.Passive3, new Passive(paradox)],
       ]),
     };
 
     const p2AbilityCon: PlayerAbilityConstruct = {
       slots: new Map([
-        [ABILITY_SLOT.Ability1, new Ability(counter)],
+        [ABILITY_SLOT.Ability1, new Ability(supernova)],
         [ABILITY_SLOT.Ability2, new Ability(redirect)],
         [ABILITY_SLOT.Ability2, new Ability(evasion)],
       ]),
@@ -301,8 +306,8 @@ export class Game {
   
     const p2PassiveCon: PlayerPassiveConstruct = {
       slots: new Map([
-        // [PASSIVE_SLOT.Passive1, new Passive(overcharge)],
-        // [PASSIVE_SLOT.Passive2, new Passive(vitality)],
+        // [PASSIVE_SLOT.Passive1, new Passive(voltage)],
+        // [PASSIVE_SLOT.Passive2, new Passive(surge)],
         // [PASSIVE_SLOT.Passive3, new Passive(thorns)],
       ]),
     };
@@ -504,9 +509,9 @@ export class Game {
     this.balls = this.balls.filter(b => b.isAlive())
   }
 
-  private updateExplosion(){
+  private updateExplosion(state: PassiveState){
     for (const explosion of this.explosions){
-      explosion.explosion(this.players, this.balls); 
+      explosion.explosion(state, this.players, this.balls); 
     }
 
     this.explosions.length = 0;
@@ -566,9 +571,15 @@ export class Game {
       if (input.inputKeys.reset) this.resetGame();
     }
 
+    const state: PassiveState = {
+      game: this,
+      playerId: 0,
+    };
+
+
     this.physics.update();
  
-    this.updateExplosion();
+    this.updateExplosion(state);
     this.updateUI();
     this.updateDeath();
     this.updateDeadBalls();

@@ -4,6 +4,7 @@ import type { Ball } from "../balls/ball";
 import type { Player } from "../player/player";
 import { Passive } from "./passive";
 import type { PassiveState } from "./passive";
+import type { ABILITY_SLOT } from '../abilities/abilityManager';
 
 export enum PASSIVE_SLOT {
   Passive1 = "passive1",
@@ -73,4 +74,21 @@ export class PassiveManager {
     }
   }
 
+  public onDrop(state: PassiveState, ball: Ball){
+    for (const passive of this.slots.values()){
+      passive.onDrop(state, ball);
+    }
+  }
+
+  public onTakeDamage(state: PassiveState, damage: number){
+    for (const passive of this.slots.values()){
+      passive.onTakeDamage(state, damage);
+    }
+  }
+
+  public onAbilityUse(state: PassiveState, abilitySlot: ABILITY_SLOT){
+    for (const passive of this.slots.values()){
+      passive.onAbilityUse(state, abilitySlot);
+    }
+  }
 }

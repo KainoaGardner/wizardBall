@@ -23,7 +23,9 @@ export interface BallState {
   state: BALL_STATE;
   side: TEAM_SIDE;
   size: number;
+  extraSize: number;
   speed: number,
+  extraSpeed: number;
   damage: number,
   extraDamage: number,
   invis: boolean,
@@ -40,9 +42,13 @@ export interface BasicBallState {
   type: BALL_TYPE;
 
   size: number;
+  extraSize: number;
+
   damage: number;
   extraDamage: number;
+
   speed: number;
+  extraSpeed: number;
 }
 
 export interface BallConstruct {
@@ -68,6 +74,12 @@ export enum BALL_EFFECT {
   Frost,
   Freeze,
   Purify,
+  Boulder,
+  Cyclone,
+  Tempest,
+  Spectral,
+  Illusion,
+  Darkness,
 };
 
 export interface BallEffect {

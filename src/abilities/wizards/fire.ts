@@ -16,7 +16,7 @@ import { BALL_TYPE, NORMAL_BALL_TYPE_CONST, BALL_STATE } from '../../balls/types
 export enum EXPLOSION_SIZE {
   Small = 1.0,
   Medium = 5.0,
-  Large = 10.0,
+  Large = 10.5,
 }
 
 export const armageddon: AbilityDefinition = {

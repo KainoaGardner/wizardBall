@@ -51,7 +51,7 @@ export const lifeLeech: PassiveDefinition = {
     const thrower = ball.getLastHeld();
     if (!thrower) return;
 
-    thrower.takeDamage(-ball.getDamage() * HIT_HEAL_RATIO);
+    thrower.takeDamage(state, -ball.getDamage() * HIT_HEAL_RATIO);
   },
 }
 

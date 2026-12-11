@@ -32,7 +32,7 @@ export const bloodTransfusion: AbilityDefinition = {
       }
     }
 
-    player.takeDamage(HEALTH_PER_COOLDOWN);
+    player.takeDamage(state, HEALTH_PER_COOLDOWN);
     return true;
   },
 }
@@ -53,7 +53,7 @@ export const vitalityDrain: AbilityDefinition = {
 
     heldBall.kill();
 
-    player.takeDamage(-ballDamage);
+    player.takeDamage(state, -ballDamage);
     return true;
   },
 }
@@ -73,7 +73,7 @@ export const bloodlust: AbilityDefinition = {
 
     const ballDamage = heldBall.getDamage();
 
-    player.takeDamage(HEALTH_PER_DAMAGE);
+    player.takeDamage(state, HEALTH_PER_DAMAGE);
     heldBall.setDamage(ballDamage + HEALTH_PER_DAMAGE);
     return true;
   },

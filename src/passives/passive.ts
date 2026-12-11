@@ -3,6 +3,7 @@ import planck from 'planck';
 import { Player, PLAYER_ID } from '../player/player.ts';
 import { Game } from '../game.ts';
 import type { Ball } from '../balls/ball.ts';
+import type { ABILITY_SLOT } from '../abilities/abilityManager.ts';
 
 export interface PassiveState {
   game: Game,
@@ -21,7 +22,10 @@ export interface PassiveDefinition {
   onThrow?: (state: PassiveState, ball: Ball, variables: Record<string, number>) => void;
   onCollision?: (state: PassiveState, ball: Ball, otherBody: planck.Body, variables: Record<string, number>) => void;
   onHit?: (state: PassiveState, ball: Ball, variables: Record<string, number>) => void;
+  onDrop?: (state: PassiveState, ball: Ball, variables: Record<string, number>) => void;
   onCatch?: (state: PassiveState, ball: Ball, variables: Record<string, number>) => void;
+  onTakeDamage?: (state: PassiveState, damage: number, variables: Record<string, number>) => void;
+  onAbilityUse?: (state: PassiveState, abilitySlot: ABILITY_SLOT, variables: Record<string, number>) => void;
 
   update?: (state: PassiveState, variables: Record<string, number>) => void;
 }
@@ -63,4 +67,15 @@ export class Passive {
     this.definition.onCatch?.(state, ball, this.variables);
   }
 
+  public onDrop(state: PassiveState, ball: Ball){
+    this.definition.onDrop?.(state, ball, this.variables);
+  }
+
+  public onTakeDamage(state: PassiveState, damage: number){
+    this.definition.onTakeDamage?.(state, damage, this.variables);
+  }
+
+  public onAbilityUse(state: PassiveState, abilitySlot: ABILITY_SLOT){
+    this.definition.onAbilityUse?.(state, abilitySlot, this.variables);
+  } 
 }

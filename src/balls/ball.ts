@@ -27,6 +27,8 @@ export class Ball {
 
   private type: BALL_TYPE;
   private size: number;
+  private extraSize: number = 0;
+
   private defaultColor: number;
   private color: number;
 
@@ -43,6 +45,7 @@ export class Ball {
   // private collisionExplode: boolean = false;
 
   private speed: number;
+  private extraSpeed: number = 0;
 
   private freezeDuration: number = 0;
   private frozen: FREEZE_TYPE = FREEZE_TYPE.Unfrozen;
@@ -135,9 +138,11 @@ export class Ball {
       vy: 0,
       type: this.type,
       size: this.size,
+      extraSize: this.extraSize,
       damage: this.damage,
       extraDamage: this.extraDamage,
       speed: this.speed,
+      extraSpeed: this.extraSpeed,
     }
   }
 
@@ -175,7 +180,11 @@ export class Ball {
   }
 
   public getSpeed(){
-    return this.speed;
+    return this.speed + this.extraSpeed;
+  }
+
+  public setExtraSpeed(extraSpeed: number){
+    this.extraSpeed = extraSpeed;
   }
 
   public setSpeed(speed: number){
@@ -199,7 +208,7 @@ export class Ball {
   }
 
   public getSize(){
-    return this.size; 
+    return this.size + this.extraSize; 
   }
 
   public getType(){
@@ -214,13 +223,29 @@ export class Ball {
     this.invisible = invis; 
   }
 
+  public getBaseSize(){
+    return this.resetSize;
+  }
+
   public setSize(size: number){
     this.size = size;
 
-    const diaSize = size * 2;
+    const newSize = this.getSize();
+    this.updateSize(newSize);
+  }
+
+  public setExtraSize(extraSize: number){
+    this.extraSize = extraSize;
+
+    const newSize = this.getSize();
+    this.updateSize(newSize);
+  }
+
+  private updateSize(newSize: number){
+    const diaSize = newSize * 2;
     this.sprite.scale.set(diaSize / this.sprite.texture.width);
 
-    this.setPhysicsSize(size);
+    this.setPhysicsSize(newSize);
   }
 
   public setPhysicsSize(size: number){
@@ -339,6 +364,8 @@ export class Ball {
       heldById: heldById,
       damage: this.damage,
       extraDamage: this.extraDamage,
+      extraSize: this.extraSize,
+      extraSpeed: this.extraSpeed,
     };
   }
 
@@ -354,8 +381,13 @@ export class Ball {
     this.alive = ballState.alive;
     this.state = ballState.state;
     this.side = ballState.side;
+
     this.speed = ballState.speed;
-    this.setSize(ballState.size);
+    this.extraSpeed = ballState.extraSpeed;
+
+    this.size = ballState.size;
+    this.setExtraSize(ballState.extraSize);
+
     this.invisible = ballState.invis;
 
     this.damage = ballState.damage;
@@ -483,6 +515,9 @@ export class Ball {
     this.heldBy = null;
     this.lastHeld = null;
     this.extraDamage = 0;
+    this.extraSpeed = 0;
+    this.extraSize = 0;
+    this.updateSize(this.getSize());
   }
 
   public updateRender() {
@@ -516,7 +551,7 @@ export class Ball {
     const direction = new planck.Vec2(Math.cos(angle), Math.sin(angle));
     direction.normalize();
 
-    this.body.setLinearVelocity(direction.mul(this.speed));
+    this.body.setLinearVelocity(direction.mul(this.getSpeed()));
 
     this.setFrozenVelocity(direction.x, direction.y);
   }

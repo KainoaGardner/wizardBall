@@ -84,7 +84,7 @@ export const restoration: PassiveDefinition = {
     if (!player) return;
     
     console.log("test")
-    player.takeDamage(-PASSIVE_HEALING);
+    player.takeDamage(state, -PASSIVE_HEALING);
 
   }
 }

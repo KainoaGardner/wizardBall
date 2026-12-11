@@ -1,5 +1,6 @@
 import { Player } from '../../player/player.ts';
 import { Ball } from '../../balls/ball.ts';
+import type { PassiveState } from '../../passives/passive.ts';
 
 export class Explosion {
   x: number;
@@ -14,7 +15,7 @@ export class Explosion {
     this.force = force;
   }
 
-  public explosion(players: Player[], balls: Ball[]){
+  public explosion(state: PassiveState, players: Player[], balls: Ball[]){
     for (const player of players){
       const playerPos = player.getPosition();
       const dx = playerPos.x - this.x;
@@ -31,9 +32,9 @@ export class Explosion {
       const dirX = dx / dist;
       const dirY = dy / dist;
     
-      console.log(dist, damage)
+      state.playerId = player.getId();
       player.setKnockbackSpeed(dirX * force, dirY * force);
-      player.takeDamage(damage);
+      player.takeDamage(state, damage);
     }
 
     for (const ball of balls){

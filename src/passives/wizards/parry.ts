@@ -31,7 +31,7 @@ export const vitality: PassiveDefinition = {
     const player = state.game.getPlayers().find(p => p.getId() === state.playerId);
     if (!player) return;
     
-    player.takeDamage(-ball.getDamage() * CATCH_HEALTH_RATIO);
+    player.takeDamage(state, -ball.getDamage() * CATCH_HEALTH_RATIO);
   }
 }
 
@@ -47,7 +47,7 @@ export const thorns: PassiveDefinition = {
     const thrower = ball.getLastHeld();
     if (!thrower) return;
     
-    thrower.takeDamage(ball.getDamage() * CATCH_DAMAGE_RATIO);
+    thrower.takeDamage(state, ball.getDamage() * CATCH_DAMAGE_RATIO);
   }
 }
 

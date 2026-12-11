@@ -252,7 +252,7 @@ export class Player {
   }
 
   public setResetHealth(health: number){
-    this.health = health;
+    this.resetHealth = health;
   }
 
   public getPlayerState(): PlayerState {
@@ -349,9 +349,10 @@ export class Player {
     this.body.setLinearVelocity(new planck.Vec2(vx, vy));
   }
 
-  public takeDamage(damage: number){
+  public takeDamage(state: PassiveState, damage: number){
     if (this.invincibleDuration) return;
     
+    this.passiveManager.onTakeDamage(state, damage);
     this.health = Math.min(Math.max(this.health - damage, 0), this.resetHealth); 
   }
 
@@ -360,7 +361,7 @@ export class Player {
     if (!(ball.getState() === BALL_STATE.Thrown && ball.getSide() !== this.side)) return;
 
     const lastHeld = ball.getLastHeld();
-    this.takeDamage(ball.getDamage());
+    this.takeDamage(state, ball.getDamage());
     ball.setJustHit();
     ball.resetBall();
 
@@ -469,12 +470,13 @@ export class Player {
     this.setLastThrow(ball);
   }
 
-  private dropBall(inputKeys: InputKeys){
+  private dropBall(inputKeys: InputKeys, state: PassiveState){
     if (!this.holding || !inputKeys.drop) return;
     
     const ball = this.holding;
     ball.resetBall();
     ball.setVelocity(0, 0);
+    this.passiveManager.onDrop(state, ball);
     this.holding = null;
   }
 
@@ -574,14 +576,17 @@ export class Player {
 
   private updateAbility(keyInput: InputKeys, state: AbilityState){
     if (keyInput.ability1){
-      this.abilityManager.activate(ABILITY_SLOT.Ability1, state);
+      const used = this.abilityManager.activate(ABILITY_SLOT.Ability1, state);
+      if (used) this.passiveManager.onAbilityUse(state, ABILITY_SLOT.Ability1);
     }
     if (keyInput.ability2){
-      this.abilityManager.activate(ABILITY_SLOT.Ability2, state);
+      const used = this.abilityManager.activate(ABILITY_SLOT.Ability2, state);
+      if (used) this.passiveManager.onAbilityUse(state, ABILITY_SLOT.Ability2);
     }
 
     if (keyInput.ability3){
-      this.abilityManager.activate(ABILITY_SLOT.Ability3, state);
+      const used = this.abilityManager.activate(ABILITY_SLOT.Ability3, state);
+      if (used) this.passiveManager.onAbilityUse(state, ABILITY_SLOT.Ability3);
     }
 
     this.abilityManager.update(state);
@@ -611,12 +616,12 @@ export class Player {
 
   }
 
-  public updateBurnDamage(){
+  public updateBurnDamage(state: PassiveState){
     if (this.burnDamage <= 0) return;
 
     this.burnTick--;
     if (this.burnTick > 0) return;
-    this.takeDamage(1);
+    this.takeDamage(state, 1);
     this.burnDamage--;
 
     this.burnTick = BURN_TICK_COUNT;
@@ -636,11 +641,11 @@ export class Player {
     this.updateAbility(keyInput, state);
     this.updatePassive(state);
     this.updateIncvincible();
-    this.updateBurnDamage();
+    this.updateBurnDamage(state);
     this.updateAngle(mouseInput);
     this.updateHeld();
     this.throwBall(keyInput, state);
-    this.dropBall(keyInput);
+    this.dropBall(keyInput, state);
     this.catchBall(keyInput, state, game.getBalls());
   }
 
