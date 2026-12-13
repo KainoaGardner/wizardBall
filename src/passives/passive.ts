@@ -1,6 +1,6 @@
 import planck from 'planck';
 
-import { Player, PLAYER_ID } from '../player/player.ts';
+import { PLAYER_ID } from '../player/player.ts';
 import { Game } from '../game.ts';
 import type { Ball } from '../balls/ball.ts';
 import type { ABILITY_SLOT } from '../abilities/abilityManager.ts';

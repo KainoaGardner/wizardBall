@@ -14,19 +14,13 @@ import planck from 'planck';
 import type { PassiveDefinition, PassiveState } from "../passive";
 
 import { Ball } from '../../balls/ball.ts';
-import type { BallConstruct } from '../../balls/types.ts';
-import { BALL_TYPE, NORMAL_BALL_TYPE_CONST, BALL_STATE, BALL_EFFECT } from '../../balls/types.ts';
+import { BALL_STATE, BALL_EFFECT } from '../../balls/types.ts';
 import { EXPLOSION_SIZE } from "../../abilities/wizards/fire.ts";
-import { AREA_TYPE } from './area.ts';
-import { FireArea } from '../../areas/area.ts';
+import { AREA_TYPE } from '../../areas/area.ts';
+import { PATH_SPAWN_PAUSE } from '../../areas/fire.ts';
 
 export const SCORCH_DAMAGE = 10;
 
-export const PATH_SPAWN_PAUSE = 5;
-export const PATH_SIZE = 15;
-export const PATH_COLOR = 0xe67e22;
-export const PATH_LIFETIME = 60 * 1;
-export const PATH_PER_TICK_DAMAGE = 0.5;
 
 export const scorch: PassiveDefinition = {
   id: "scorch",
@@ -112,7 +106,8 @@ export const infernalPath: PassiveDefinition = {
       if (ball.getAliveTime() % PATH_SPAWN_PAUSE !== 0) continue;
       const ballPos = ball.getPosition();
 
-      const fireArea = new FireArea(AREA_TYPE.Fire, ballPos.x, ballPos.y, PATH_SIZE, PATH_COLOR, PATH_LIFETIME, PATH_PER_TICK_DAMAGE, state.game.getWorldContainer(), state.game.getApp());
+      const areaFactory = state.game.getAreaFactory();
+      const fireArea = areaFactory.createArea(AREA_TYPE.Fire, ballPos.x, ballPos.y);
       areas.push(fireArea);
     }
   },

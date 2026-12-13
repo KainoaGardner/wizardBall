@@ -1,7 +1,6 @@
 import planck from 'planck';
 
 import type { Ball } from "../balls/ball";
-import type { Player } from "../player/player";
 import { Passive } from "./passive";
 import type { PassiveState } from "./passive";
 import type { ABILITY_SLOT } from '../abilities/abilityManager';

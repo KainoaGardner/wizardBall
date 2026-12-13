@@ -9,11 +9,7 @@
 //   damage goes down over time rather than all at once (deaths dance)
 
 
-import planck from 'planck';
-
 import type { PassiveDefinition, PassiveState } from "../passive";
-
-import type { ABILITY_SLOT } from '../../abilities/abilityManager';
 
 export const BORROWED_TIME_DAMAGE_PER_TICK = 0.5;
 export const BORROWED_TIME_MIN_DAMAGE = 5;

@@ -9,12 +9,9 @@
 //   more stats the lower health more speed damage cooldown
 
 
-import planck from 'planck';
 
 import type { PassiveDefinition, PassiveState } from "../passive";
-
 import { Ball } from '../../balls/ball.ts';
-import { BALL_STATE, BALL_EFFECT } from '../../balls/types.ts';
 
 export const BLOOD_PACT_DAMAGE_BOOST = 20;
 export const BLOOD_PACT_HEALTH_PENALTY = 20;

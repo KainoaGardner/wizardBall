@@ -19,7 +19,7 @@ import { BALL_TYPE, NORMAL_BALL_TYPE_CONST, BALL_STATE } from './balls/types.ts'
 import type { BallConstruct, BallState,  } from './balls/types.ts';
 
 import type { UIState } from './ui/ui.ts';
-import { HealthBar, HEALTH_BAR_PADDING, DIRECTION } from './ui/healthbar.ts';
+import { HEALTH_BAR_PADDING, DIRECTION } from './ui/healthbar.ts';
 import type { HealthBarConstruct } from './ui/healthbar.ts';
 
 import { GAME_WIDTH, GAME_HEIGHT, PLAY_WIDTH, PLAY_HEIGHT, PIXELS_PER_UNIT, WALL_THICKNESS, MID_WALL_THICKNESS, TEAM_SIDE, STEP } from './utils/global.ts';
@@ -29,7 +29,7 @@ import { BallCallbacks } from './balls/ballCallbacks.ts';
 import { Explosion } from './abilities/wizards/explosion.ts';
 import { WallBall } from './balls/wizards/earth.ts';
 
-import { Area } from './passives/wizards/area.ts';
+import { Area, type AreaState } from './areas/area.ts';
 
 import { Ability } from './abilities/ability.ts';
 import { ABILITY_SLOT } from './abilities/abilityManager.ts';
@@ -58,6 +58,7 @@ import { cyclone, gust, tempest } from './passives/wizards/wind.ts';
 import { borrowedTime, chronomancy, paradox } from './passives/wizards/time.ts';
 import { darkness, illusion, spectral } from './passives/wizards/shadow.ts';
 import { bloodFrenzy } from './passives/wizards/blood.ts';
+import { AreaFactory } from './areas/areaFactory.ts';
 
 export interface GameStatePacket {
   type: "gameState"
@@ -85,6 +86,8 @@ export class Game {
   private worldContainer!: Container;
   private ballFactory!: BallFactory;
   private ballCallbacks!: BallCallbacks;
+
+  private areaFactory!: AreaFactory;
 
   private physics: Physics = new Physics();
   private input!: Input; 
@@ -114,6 +117,8 @@ export class Game {
     this.createBallCallbacks();
     this.createBallFactory();
 
+    this.createAreaFactory();
+
     this.setupInput();
     this.createWalls();
     this.createPlayers();
@@ -141,6 +146,16 @@ export class Game {
 
     this.ballCallbacks.setBallFactory(this.ballFactory);
   }
+
+  private createAreaFactory(){
+    this.areaFactory = new AreaFactory(
+      this.app, 
+      this.getWorldContainer(), 
+    );
+
+    this.ballCallbacks.setBallFactory(this.ballFactory);
+  }
+
 
   private createBallCallbacks(){
     this.ballCallbacks = new BallCallbacks(this.pendingBalls);
@@ -309,8 +324,8 @@ export class Game {
 
     const p1PassiveCon: PlayerPassiveConstruct = {
       slots: new Map([
-        [PASSIVE_SLOT.Passive1, new Passive(frostbite)],
-        // [PASSIVE_SLOT.Passive2, new Passive(darkness)],
+        // [PASSIVE_SLOT.Passive1, new Passive(frostbite)],
+        [PASSIVE_SLOT.Passive2, new Passive(infernalPath)],
         // [PASSIVE_SLOT.Passive3, new Passive(illusion)],
       ]),
     };
@@ -399,9 +414,12 @@ export class Game {
         return ball.getBallState();
       }),
 
+      areas: this.areas.map(area => {
+        return area.getAreaState();
+      }),
+
       ui: this.UI.getUIState(),
     }
-    
   }
 
   public getPlayers(){
@@ -422,6 +440,10 @@ export class Game {
 
   public getBallFactory(){
     return this.ballFactory;
+  }
+
+  public getAreaFactory(){
+    return this.areaFactory;
   }
 
   public getWorldContainer(){
@@ -470,6 +492,25 @@ export class Game {
 
       ball.setBallState(ballState, this.players);
     }
+
+    const hostAreaIds = new Set(state.areas.map(a => a.id));
+    for (const area of this.areas){
+      if (!hostAreaIds.has(area.getId())){
+        area.kill();
+      } 
+    }
+
+    for (const areaState of state.areas){
+      let area = this.areas.find(a => a.getId() === areaState.id);
+
+      if (!area){
+        area = this.areaFactory.createArea(areaState.type, areaState.x, areaState.y);
+        this.areas.push(area);
+      };
+
+      area.setAreaState(areaState);
+    }
+
 
     this.UI.setUIState(state.ui);
   }

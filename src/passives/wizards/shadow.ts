@@ -8,8 +8,6 @@
 // 3. Darkness: 
 //   balls blind player hit
 
-import planck from 'planck';
-
 import type { PassiveDefinition, PassiveState } from "../passive";
 
 import { Ball } from '../../balls/ball.ts';

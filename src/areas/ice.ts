@@ -5,9 +5,13 @@ import { Application, Container } from 'pixi.js';
 
 import { Area, AREA_TYPE } from './area.ts';
 
-
 const MAX_ICE_SLOW = 2000;
 const PER_TICK_UNSLOW = 25;
+
+export const FROSTBITE_SIZE = 150;
+export const FROSTBITE_COLOR = 0xc7ecee;
+export const FROSTBITE_LIFETIME = 60 * 3;
+export const FROSTBITE_PER_TICK_DAMAGE = 5;
 
 export class IceArea extends Area{
   private damage: number;
@@ -39,6 +43,8 @@ export class IceArea extends Area{
     
     const slowDiff = MAX_ICE_SLOW - slow;
 
+    const playerSpeed = player.getSpeed();
+    if (playerSpeed - slowDiff < 0) return;
     this.playerSlow.set(player.getId(), MAX_ICE_SLOW);
     player.setSpeed(player.getSpeed() - slowDiff);
   }

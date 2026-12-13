@@ -1,4 +1,4 @@
-import planck, { MouseJoint } from 'planck';
+import planck from 'planck';
 import { Application, Container, Sprite, Texture } from 'pixi.js';
 
 import { Game } from '../game.ts';
@@ -15,14 +15,12 @@ import { FREEZE_TYPE, PIXELS_PER_UNIT, SLEEP_TYPE, TEAM_SIDE } from '../utils/gl
 
 import { AbilityManager } from '../abilities/abilityManager';
 import { ABILITY_SLOT } from '../abilities/abilityManager';
-import type { Ability, AbilityDefinition, AbilityState } from "../abilities/ability";
+import type { Ability, AbilityState } from "../abilities/ability";
 
 import { PassiveManager } from '../passives/passiveManager';
 import { PASSIVE_SLOT } from '../passives/passiveManager';
-import type { Passive, PassiveDefinition, PassiveState } from "../passives/passive";
+import type { Passive, PassiveState } from "../passives/passive";
 
-import { BallFactory } from '../balls/ballFactory.ts';
-import { shadowCast } from '../abilities/wizards/shadow.ts';
 import { REWIND_FRAME_SIZE } from '../abilities/wizards/time.ts';
 
 

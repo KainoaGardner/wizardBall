@@ -15,7 +15,6 @@ import type { PassiveDefinition, PassiveState } from "../passive";
 import { Ball } from '../../balls/ball.ts';
 import { BALL_EFFECT, BALL_STATE } from "../../balls/types.ts";
 
-
 export const CYCLONE_PER_TICK_FORCE = 0.15;
 export const TEMPEST_PER_TICK_FORCE = 0.25;
 export const TEMPEST_MAX_DIST = 15;

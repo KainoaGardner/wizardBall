@@ -8,13 +8,9 @@
 // 3. Overcharge:
 //   after catching ball that ball does more damage and faster 
 
-import planck from 'planck';
-
 import type { PassiveDefinition, PassiveState } from "../passive";
 
 import { Ball } from '../../balls/ball.ts';
-import type { BallConstruct } from '../../balls/types.ts';
-import { BALL_TYPE, NORMAL_BALL_TYPE_CONST, BALL_STATE, BALL_EFFECT } from '../../balls/types.ts';
 
 export const CATCH_HEALTH_RATIO = 0.5;
 export const CATCH_DAMAGE_RATIO = 0.75;

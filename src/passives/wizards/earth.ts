@@ -9,12 +9,9 @@
 //   chace to not take damage from a hit: 
 
 
-import planck from 'planck';
-
 import type { PassiveDefinition, PassiveState } from "../passive";
 
 import { Ball } from '../../balls/ball.ts';
-import { BALL_STATE, BALL_EFFECT } from '../../balls/types.ts';
 
 export const HEAVYWEIGHT_HEALTH_BUFF = 50;
 export const HEAVYWEIGHT_SLOW_DEBUFF = -1500;
