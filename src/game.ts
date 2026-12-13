@@ -29,6 +29,8 @@ import { BallCallbacks } from './balls/ballCallbacks.ts';
 import { Explosion } from './abilities/wizards/explosion.ts';
 import { WallBall } from './balls/wizards/earth.ts';
 
+import { Area } from './passives/wizards/area.ts';
+
 import { Ability } from './abilities/ability.ts';
 import { ABILITY_SLOT } from './abilities/abilityManager.ts';
 
@@ -54,18 +56,21 @@ import { boulder, heavyweight, ironskin } from './passives/wizards/earth.ts';
 import { flash, surge, voltage } from './passives/wizards/lightning.ts';
 import { cyclone, gust, tempest } from './passives/wizards/wind.ts';
 import { borrowedTime, chronomancy, paradox } from './passives/wizards/time.ts';
-import { illusion, spectral } from './passives/wizards/shadow.ts';
+import { darkness, illusion, spectral } from './passives/wizards/shadow.ts';
+import { bloodFrenzy } from './passives/wizards/blood.ts';
 
 export interface GameStatePacket {
   type: "gameState"
   players: PlayerState[];
   balls: BallState[];
+  areas: AreaState[];
   ui: UIState;
 }
 
 export interface GameState {
   players: PlayerState[];
   balls: BallState[];
+  areas: AreaState[];
   ui: UIState;
 }
 
@@ -76,6 +81,7 @@ export class Game {
   private balls: Ball[] = [];
   private pendingBalls: Ball[] = [];
   private explosions: Explosion[] = [];
+  private areas: Area[] = [];
   private worldContainer!: Container;
   private ballFactory!: BallFactory;
   private ballCallbacks!: BallCallbacks;
@@ -116,7 +122,13 @@ export class Game {
     this.handlePhysicsCollision();
   }
 
+  public getApp(){
+    return this.app;
+  }
 
+  public getPhysics(){
+    return this.physics;
+  }
 
   private createBallFactory(){
     this.ballFactory = new BallFactory(
@@ -139,20 +151,25 @@ export class Game {
       player.reset();
     }
 
-    for (const ball of this.balls){
-      ball.destory(this.physics)
-    }
-
     this.destoryBalls();
     this.createBalls();
   }
 
-  private resetGame(){
+  private resetGame(state: PassiveState){
     this.destoryPlayers();
+    this.destroyAreas(state);
     this.destoryBalls();
 
     this.createPlayers();
     this.createBalls();
+  }
+
+  private destroyAreas(state: PassiveState){
+    for (const area of this.areas){
+      area.destroy(state);
+    }
+
+    this.areas.length = 0;
   }
 
   private destoryPlayers(){
@@ -217,6 +234,7 @@ export class Game {
     domContainer.appendChild(this.app.canvas);
   
     this.worldContainer = new Container();
+    this.worldContainer.sortableChildren = true;
     this.app.stage.addChild(this.worldContainer);
     resizeWorld(this.worldContainer);
   
@@ -230,6 +248,7 @@ export class Game {
     bg.y = -GAME_HEIGHT / 2;
     bg.width = GAME_WIDTH;
     bg.height = GAME_HEIGHT;
+    bg.zIndex = -1;
     this.worldContainer.addChildAt(bg, 0);
   }
 
@@ -282,7 +301,7 @@ export class Game {
 
     const p1AbilityCon: PlayerAbilityConstruct = {
       slots: new Map([
-        [ABILITY_SLOT.Ability1, new Ability(supernova)],
+        [ABILITY_SLOT.Ability1, new Ability(vanish)],
         [ABILITY_SLOT.Ability2, new Ability(timeStop)],
         [ABILITY_SLOT.Ability3, new Ability(waterOrb)],
       ]),
@@ -290,9 +309,9 @@ export class Game {
 
     const p1PassiveCon: PlayerPassiveConstruct = {
       slots: new Map([
-        [PASSIVE_SLOT.Passive1, new Passive(illusion)],
-        // [PASSIVE_SLOT.Passive2, new Passive(illusion)],
-        // [PASSIVE_SLOT.Passive3, new Passive(paradox)],
+        [PASSIVE_SLOT.Passive1, new Passive(frostbite)],
+        // [PASSIVE_SLOT.Passive2, new Passive(darkness)],
+        // [PASSIVE_SLOT.Passive3, new Passive(illusion)],
       ]),
     };
 
@@ -391,6 +410,10 @@ export class Game {
 
   public getBalls(){
     return this.balls;
+  }
+
+  public getAreas(){
+    return this.areas;
   }
 
   public getPendingBalls(){
@@ -498,7 +521,6 @@ export class Game {
     this.pendingBalls.length = 0;
   }
 
-
   private updateDeadBalls(){
     const deadBalls = this.balls.filter(b => !b.isAlive())
 
@@ -509,6 +531,16 @@ export class Game {
     this.balls = this.balls.filter(b => b.isAlive())
   }
 
+  private updateDeadAreas(state: PassiveState){
+    const deadAreas = this.areas.filter(a => !a.isAlive())
+
+    for (const area of deadAreas){
+      area.destroy(state)
+    }
+
+    this.areas = this.areas.filter(a => a.isAlive())
+  }
+
   private updateExplosion(state: PassiveState){
     for (const explosion of this.explosions){
       explosion.explosion(state, this.players, this.balls); 
@@ -517,13 +549,23 @@ export class Game {
     this.explosions.length = 0;
   }
 
+  private updateAreas(state: PassiveState){
+    for (const area of this.areas){
+      area.update(state, this.players);
+    }
+  }
+
   public update(time: Ticker){
     const frameTime = Math.min(time.deltaMS / 1000, 0.25);
     this.accumulator += frameTime;
+    const state: PassiveState = {
+      game: this,
+      playerId: 0,
+    };
 
     while (this.accumulator >= STEP){
       if (this.network.getIsHost()){
-        this.updateHost(STEP);
+        this.updateHost(state, STEP);
       } else{
         this.updateClient(STEP);
       }
@@ -531,7 +573,6 @@ export class Game {
     }
 
   }
-
 
   private updateUI(){
     const p1 = this.players.find(p => p.getId() === PLAYER_ID.P1);
@@ -548,10 +589,9 @@ export class Game {
         break;
       }
     }
-
   }
 
-  private updateHost(dt: number){
+  private updateHost(state: PassiveState, dt: number){
     for (const ball of this.balls){
       ball.update(dt);
       ball.updateInvis(this.hostSide);
@@ -568,14 +608,8 @@ export class Game {
       if (!input) continue;
       player.update(input.inputKeys, input.inputMouse, this, dt)
       player.updateInvis(this.hostSide);
-      if (input.inputKeys.reset) this.resetGame();
+      if (input.inputKeys.reset) this.resetGame(state);
     }
-
-    const state: PassiveState = {
-      game: this,
-      playerId: 0,
-    };
-
 
     this.physics.update();
  
@@ -583,6 +617,8 @@ export class Game {
     this.updateUI();
     this.updateDeath();
     this.updateDeadBalls();
+    this.updateAreas(state);
+    this.updateDeadAreas(state);
     this.updateNewBalls();
     this.network.sendGameState(this.getGameState());
   }
@@ -594,6 +630,11 @@ export class Game {
       inputMouse: this.input.getMouseInput(),
     })
 
+    const state: PassiveState = {
+      game: this,
+      playerId: 0,
+    };
+
     for (const ball of this.balls){
       ball.updateInvis(this.clientSide);
     }
@@ -603,6 +644,7 @@ export class Game {
     }
 
     this.updateDeadBalls();
+    this.updateDeadAreas(state);
   }
   
   public render(){
@@ -611,7 +653,7 @@ export class Game {
     }
 
     for (const ball of this.balls){
-        ball.updateRender();
+      ball.updateRender();
     }
 
     this.UI.render();

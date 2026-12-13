@@ -14,15 +14,16 @@ import planck from 'planck';
 import type { PassiveDefinition, PassiveState } from "../passive";
 
 import { Ball } from '../../balls/ball.ts';
-import type { BallConstruct } from '../../balls/types.ts';
-import { BALL_TYPE, NORMAL_BALL_TYPE_CONST, BALL_STATE, BALL_EFFECT } from '../../balls/types.ts';
-
-import { PIXELS_PER_UNIT, TEAM_SIDE } from '../../utils/global.ts';
+import { BALL_STATE, BALL_EFFECT } from '../../balls/types.ts';
 
 export const BLOOD_PACT_DAMAGE_BOOST = 20;
 export const BLOOD_PACT_HEALTH_PENALTY = 20;
 
 export const HIT_HEAL_RATIO = 0.75;
+
+export const FRENZY_MAX_SPEED_BOOST = 1000;
+export const FRENZY_MAX_DAMAGE_BOOST = 15;
+export const FRENZY_MAX_COOLDOWN_PER_TICK = 0.1;
 
 export const bloodPact: PassiveDefinition = {
   id: "bloodpact",
@@ -60,37 +61,39 @@ export const bloodFrenzy: PassiveDefinition = {
   name: "Blood Frenzy",
   description: "Gain increased speed, damage, and reduced ability cooldowns as your health decreases.",
 
-  onThrow(state: PassiveState, ball: Ball, variables: Record<string, number>){
-    ball.setEffect(BALL_EFFECT.Purify);
+  variables: {
+    speedIncrease: 0,
+    lostHealthRatio: 0,
   },
 
-  onCollision(state: PassiveState, ball: Ball, otherBody: planck.Body, variables: Record<string, number>){
-    if (!ball.hasEffect(BALL_EFFECT.Purify)) return;
-
+  onThrow(state: PassiveState, ball: Ball, variables: Record<string, number>){
+    ball.setExtraDamage(ball.getExtraDamage() + variables.lostHealthRatio * FRENZY_MAX_DAMAGE_BOOST);
+  },
+  
+  update(state: PassiveState, variables: Record<string, number>){
     const player = state.game.getPlayers().find(p => p.getId() === state.playerId);
     if (!player) return;
 
-    let otherBall;
-    for (const ball of state.game.getBalls()){
-      if (otherBody === ball.getBody()){
-        otherBall = ball; 
-        break;
-      }
-    }
+    const maxHealth = player.getResetHealth();
+    const currHealth = player.getHealth();
+  
+    const healthRatio = currHealth / maxHealth;
+    variables.lostHealthRatio = 1.0 - healthRatio;
 
-    if (!otherBall) return;
-    if (otherBall.getSide() === player.getSide() || otherBall.getState() !== BALL_STATE.Held) return;
+    const addedSpeed = variables.lostHealthRatio * FRENZY_MAX_SPEED_BOOST;
+    const addedTickSpeed = addedSpeed - variables.speedIncrease;
+    player.setSpeed(player.getSpeed() + addedTickSpeed);
+    variables.speedIncrease += addedTickSpeed;
 
-    otherBall.kill();
-  },
+    const cooldowns = player.getAbilityManager().getCooldowns();
+    const cooldownTick = variables.lostHealthRatio * FRENZY_MAX_COOLDOWN_PER_TICK;
 
-  update(state: PassiveState, variables: Record<string, number>){
-    for (const ball of state.game.getBalls()){
-      if (!ball.hasEffect(BALL_EFFECT.Purify) || ball.getState() !== BALL_STATE.Neutral) continue;
+    for (const key of cooldowns.keys()){
+      const cooldown = cooldowns.get(key)
+      if (!cooldown) continue;
+      const newCd = Math.max(0, cooldown - cooldownTick);
+      cooldowns.set(key, newCd);
+    }   
 
-      ball.removeEffect(BALL_EFFECT.Purify);
-    }
   }
 }
-
-

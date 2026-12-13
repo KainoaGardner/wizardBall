@@ -17,19 +17,21 @@ import { Ball } from '../../balls/ball.ts';
 import type { BallConstruct } from '../../balls/types.ts';
 import { BALL_TYPE, NORMAL_BALL_TYPE_CONST, BALL_STATE, BALL_EFFECT } from '../../balls/types.ts';
 import { EXPLOSION_SIZE } from "../../abilities/wizards/fire.ts";
+import { AREA_TYPE } from './area.ts';
+import { FireArea } from '../../areas/area.ts';
 
 export const SCORCH_DAMAGE = 10;
 
 export const PATH_SPAWN_PAUSE = 5;
+export const PATH_SIZE = 15;
+export const PATH_COLOR = 0xe67e22;
+export const PATH_LIFETIME = 60 * 1;
+export const PATH_PER_TICK_DAMAGE = 0.5;
 
 export const scorch: PassiveDefinition = {
   id: "scorch",
   name: "Scorch",
   description: "Your balls deal burn damage over time on hit",
-
-  variables: {
-    spawnCounter: PATH_SPAWN_PAUSE,
-  },
 
   onThrow(state: PassiveState, ball: Ball, variables: Record<string, number>){
     ball.setEffect(BALL_EFFECT.Burn);
@@ -82,23 +84,19 @@ export const infernalPath: PassiveDefinition = {
   name: "Infernal Path",
   description: "Your balls leave behind a trail of fire that burns anyone who touches it",
 
-  variables: {
-    spawnCounter: PATH_SPAWN_PAUSE,
-  },
-
   onThrow(state: PassiveState, ball: Ball, variables: Record<string, number>){
     ball.setEffect(BALL_EFFECT.FirePath);
   },
 
   update(state: PassiveState, variables: Record<string, number>){
+    variables.spawnCounter--;
     if (variables.spawnCounter <= 0){
       variables.spawnCounter = PATH_SPAWN_PAUSE;
     } 
-
-    variables.spawnCounter--;
-
     const player = state.game.getPlayers().find(p => p.getId() === state.playerId);
     if (!player) return;
+
+    const areas = state.game.getAreas();
 
     for (const ball of state.game.getBalls()){
       if (!ball.hasEffect(BALL_EFFECT.FirePath)) continue;
@@ -110,8 +108,12 @@ export const infernalPath: PassiveDefinition = {
 
       if (ball.getSide() !== player.getSide()) continue;
       if (ball.getState() !== BALL_STATE.Thrown) continue;
-      console.log("fire path")
+
+      if (ball.getAliveTime() % PATH_SPAWN_PAUSE !== 0) continue;
+      const ballPos = ball.getPosition();
+
+      const fireArea = new FireArea(AREA_TYPE.Fire, ballPos.x, ballPos.y, PATH_SIZE, PATH_COLOR, PATH_LIFETIME, PATH_PER_TICK_DAMAGE, state.game.getWorldContainer(), state.game.getApp());
+      areas.push(fireArea);
     }
   },
-
 }

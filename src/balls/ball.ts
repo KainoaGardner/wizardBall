@@ -53,6 +53,7 @@ export class Ball {
   private frozenVY: number = 0;
 
   private invisible: boolean = false;
+  private invisibleCount: number = 0;
 
   private airResist: number;
   private knockbackSpeedX: number = 0;
@@ -73,6 +74,8 @@ export class Ball {
 
   protected justGrabbed: boolean = false;
   protected justHit: boolean = false;
+
+  private aliveTime: number = 0;
 
   private effects: Map<BALL_EFFECT, Record<string, number>> = new Map();
 
@@ -98,6 +101,7 @@ export class Ball {
     this.container = new Container();
     this.container.x = ball.x;
     this.container.y = ball.y;
+    this.container.zIndex = 1;
 
     const circleTex = createCircleTexture(app, ballTypeConst.size, ballTypeConst.color);
     this.sprite = new Sprite(circleTex);
@@ -148,6 +152,10 @@ export class Ball {
 
   public isAlive(){
     return this.alive;
+  }
+
+  public getAliveTime(){
+    return this.aliveTime;
   }
 
   public kill(){
@@ -222,6 +230,11 @@ export class Ball {
   public setInvis(invis: boolean){
     this.invisible = invis; 
   }
+
+  public setInvisTime(invis: number){
+    this.invisibleCount = invis; 
+  }
+
 
   public getBaseSize(){
     return this.resetSize;
@@ -361,6 +374,7 @@ export class Ball {
       speed: this.speed,
       size: this.size,
       invis: this.invisible,
+      invisTime: this.invisibleCount,
       heldById: heldById,
       damage: this.damage,
       extraDamage: this.extraDamage,
@@ -389,6 +403,7 @@ export class Ball {
     this.setExtraSize(ballState.extraSize);
 
     this.invisible = ballState.invis;
+    this.invisibleCount = ballState.invisTime;
 
     this.damage = ballState.damage;
     this.extraDamage = ballState.extraDamage;
@@ -462,14 +477,17 @@ export class Ball {
   }
 
   public updateInvis(side: TEAM_SIDE){
-    if (this.state !== BALL_STATE.Held || !this.heldBy) {
+    if (this.invisibleCount <= 0 && (this.state !== BALL_STATE.Held || !this.heldBy)) {
       this.sprite.visible = true;
       this.invisible = false;
       return; 
     }
 
+    if (this.invisibleCount > 0)
+      this.invisibleCount--;
+
     if (side === this.side) return;
-    if (this.invisible){
+    if (this.invisible || this.invisibleCount > 0){
       this.sprite.visible = false;
     } else {
       this.sprite.visible = true;
@@ -496,6 +514,8 @@ export class Ball {
     if (this.sleep === SLEEP_TYPE.Time) return;
 
     const speed = this.body.getLinearVelocity().length();
+
+    this.aliveTime++;
 
     const knockbackImpulse = new planck.Vec2(this.knockbackSpeedX, this.knockbackSpeedY);
     this.body.applyLinearImpulse(knockbackImpulse, this.body.getWorldCenter(), true);

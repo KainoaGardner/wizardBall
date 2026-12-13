@@ -17,7 +17,7 @@ import { BALL_EFFECT, BALL_STATE } from '../../balls/types';
 import { COLLISION_GROUPS } from '../../utils/physics';
 
 export const DARKNESS_TIME = 60 * 1;
-export const INVIS_TIME = 15;
+export const INVIS_TIME = 10;
 
 export const spectral: PassiveDefinition = {
   id: "spectral",
@@ -63,27 +63,16 @@ export const illusion: PassiveDefinition = {
   name: "Illusion",
   description: "Your balls disappear for a moment after thrown.",
 
-  variables: {
-    invisCounter: 0,
-  },
-
   onThrow(state: PassiveState, ball: Ball, variables: Record<string, number>){
     ball.setEffect(BALL_EFFECT.Illusion);
-    ball.setInvis(true);
-    variables.invisCounter = INVIS_TIME;
+    ball.setInvisTime(INVIS_TIME);
   },
 
   update(state: PassiveState, variables: Record<string, number>){
-    if (variables.invisCounter > 0){
-      variables.invisCounter--;
-      return;
-    }
-
     for (const ball of state.game.getBalls()){
-      if (!ball.hasEffect(BALL_EFFECT.Illusion)) continue;
+      if (!ball.hasEffect(BALL_EFFECT.Illusion) || ball.getState() === BALL_STATE.Neutral) continue;
 
       ball.removeEffect(BALL_EFFECT.Illusion);
-      ball.setInvis(false);
     }
   }
 }

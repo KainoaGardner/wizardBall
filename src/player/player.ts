@@ -147,6 +147,8 @@ export class Player {
     this.container.x = p.x;
     this.container.y = p.y;
 
+    this.container.zIndex = 1;
+
     const circleTex = createCircleTexture(app, p.size, p.color);
     this.sprite = new Sprite(circleTex);
     this.sprite.anchor.set(0.5);

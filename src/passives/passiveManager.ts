@@ -31,6 +31,12 @@ export class PassiveManager {
     }
   }
 
+  public reset(state: PassiveState){
+    for (const passive of this.slots.values()){
+      passive.reset(state);
+    }
+  }
+
   public hasPassive(id: string){
     for (const passive of this.slots.values()){
       if (passive.getDefinition().id === id) return true;

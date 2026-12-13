@@ -29,6 +29,7 @@ export interface BallState {
   damage: number,
   extraDamage: number,
   invis: boolean,
+  invisTime: number,
   heldById: number | null;
 }
 

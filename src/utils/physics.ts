@@ -9,6 +9,7 @@ export enum COLLISION_GROUPS {
   Ball = 0x0002,
   Wall = 0x0004,
   MidWall = 0x0008,
+  Area = 0x00016,
 }
 
 export class Physics{
@@ -38,7 +39,7 @@ export class Physics{
     body.createFixture({
       shape: new planck.Circle(radius / PIXELS_PER_UNIT),
       filterCategoryBits: COLLISION_GROUPS.Player,
-      filterMaskBits: COLLISION_GROUPS.Player | COLLISION_GROUPS.Wall | COLLISION_GROUPS.MidWall | COLLISION_GROUPS.Ball,
+      filterMaskBits: COLLISION_GROUPS.Player | COLLISION_GROUPS.Wall | COLLISION_GROUPS.MidWall | COLLISION_GROUPS.Ball | COLLISION_GROUPS.Area,
       density: 1,
       friction: 0,
     });
@@ -63,6 +64,23 @@ export class Physics{
   
     return body;
   }
+
+  // public createAreaBody(x: number, y: number, radius: number){
+  //   const body = this.world.createBody({
+  //     type: "static",
+  //     position: new planck.Vec2(x / PIXELS_PER_UNIT, y / PIXELS_PER_UNIT),
+  //     fixedRotation: true,
+  //   });
+  //
+  //   body.createFixture({
+  //     shape: new planck.Circle(radius / PIXELS_PER_UNIT),
+  //     filterCategoryBits: COLLISION_GROUPS.Area,
+  //     density: 1,
+  //     friction: 0,
+  //   });
+  //
+  //   return body;
+  // }
 
   public createWallBody(x: number, y: number, width: number, height: number, middleWall: boolean = false){
     const wall = this.world.createBody({

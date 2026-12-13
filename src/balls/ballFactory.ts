@@ -31,6 +31,7 @@ export class BallFactory {
 
   public createBall(type: BALL_TYPE, ball: BallConstruct, ballTypeConst: BallTypeConstruct){
     let result: Ball | null;
+
     switch (type) {
       case BALL_TYPE.Fire:
         result = new Fireball(this.ballId, ball, ballTypeConst, this.physics, this.app);

@@ -83,10 +83,6 @@ export const borrowedTime: PassiveDefinition = {
     damage: 0,
   },
 
-  // reset(state: PassiveState, variables: Record<string, number>){
-  //
-  // }
-
   update(state: PassiveState, variables: Record<string, number>){
     const player = state.game.getPlayers().find(p => p.getId() === state.playerId);
     if (!player) return;

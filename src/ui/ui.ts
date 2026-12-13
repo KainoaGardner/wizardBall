@@ -17,6 +17,7 @@ export class UI {
     this.container = new Container();
     this.p1Health = new HealthBar(healthBar1);
     this.p2Health = new HealthBar(healthBar2);
+    this.container.zIndex = 2;
 
     this.container.addChild(this.p1Health.getGraphics())
     this.container.addChild(this.p2Health.getGraphics())

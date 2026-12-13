@@ -40,7 +40,7 @@ export const flash: PassiveDefinition = {
   description: "Move faster while not holding a ball.",
 
   variables: {
-  speedIncrease: 0,
+    speedIncrease: 0,
   },
   
   update(state: PassiveState, variables: Record<string, number>){

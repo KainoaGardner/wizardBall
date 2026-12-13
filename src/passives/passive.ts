@@ -28,6 +28,7 @@ export interface PassiveDefinition {
   onAbilityUse?: (state: PassiveState, abilitySlot: ABILITY_SLOT, variables: Record<string, number>) => void;
 
   update?: (state: PassiveState, variables: Record<string, number>) => void;
+  reset?: (state: PassiveState, variables: Record<string, number>) => void;
 }
 
 export class Passive {
@@ -49,6 +50,10 @@ export class Passive {
 
   public update(state: PassiveState){
     this.definition.update?.(state, this.variables);
+  }
+
+  public reset(state: PassiveState){
+    this.definition.reset?.(state, this.variables);
   }
 
   public onThrow(state: PassiveState, ball: Ball){
