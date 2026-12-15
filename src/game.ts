@@ -10,7 +10,7 @@ import { resizeWorld } from './utils/world.ts';
 import { Input } from './input/input.ts';
 import type { InputKeys, InputMouse } from './input/input.ts';
 
-import { Player, DEFAULT_HEALTH, PLAYER_ID } from './player/player.ts';
+import { Player, DEFAULT_HEALTH } from './player/player.ts';
 import type { PlayerConstruct, PlayerAbilityConstruct, PlayerState, PlayerPassiveConstruct } from './player/player.ts';
 
 import { Ball } from './balls/ball.ts';
@@ -22,7 +22,7 @@ import type { UIState } from './ui/ui.ts';
 import { HEALTH_BAR_PADDING, DIRECTION } from './ui/healthbar.ts';
 import type { HealthBarConstruct } from './ui/healthbar.ts';
 
-import { GAME_WIDTH, GAME_HEIGHT, PLAY_WIDTH, PLAY_HEIGHT, PIXELS_PER_UNIT, WALL_THICKNESS, MID_WALL_THICKNESS, TEAM_SIDE, STEP } from './utils/global.ts';
+import { GAME_WIDTH, GAME_HEIGHT, PLAY_WIDTH, PLAY_HEIGHT, PIXELS_PER_UNIT, WALL_THICKNESS, MID_WALL_THICKNESS, TEAM_SIDE, STEP, PLAYER_ID, ROUND_POINTS } from './utils/global.ts';
 import { BallFactory } from './balls/ballFactory.ts';
 import { BallCallbacks } from './balls/ballCallbacks.ts';
 
@@ -33,6 +33,8 @@ import { Area, type AreaState } from './areas/area.ts';
 
 import { Ability } from './abilities/ability.ts';
 import { ABILITY_SLOT } from './abilities/abilityManager.ts';
+
+import { Points } from './utils/points.ts';
 
 import { armageddon, firestorm, supernova } from './abilities/wizards/fire.ts';
 import { earthWall, earthquake, colossus } from './abilities/wizards/earth.ts';
@@ -60,6 +62,7 @@ import { darkness, illusion, spectral } from './passives/wizards/shadow.ts';
 import { bloodFrenzy } from './passives/wizards/blood.ts';
 import { AreaFactory } from './areas/areaFactory.ts';
 
+
 export interface GameStatePacket {
   type: "gameState"
   players: PlayerState[];
@@ -75,6 +78,11 @@ export interface GameState {
   ui: UIState;
 }
 
+export interface DeadReturn {
+  roundOver: boolean;
+  deadPlayers: Map<PLAYER_ID, boolean>;
+}
+
 export class Game {
   private app: Application
 
@@ -83,12 +91,14 @@ export class Game {
   private pendingBalls: Ball[] = [];
   private explosions: Explosion[] = [];
   private areas: Area[] = [];
-  private worldContainer!: Container;
+
   private ballFactory!: BallFactory;
   private ballCallbacks!: BallCallbacks;
 
   private areaFactory!: AreaFactory;
+  private points: Points = new Points();
 
+  private worldContainer!: Container;
   private physics: Physics = new Physics();
   private input!: Input; 
   private remoteInputs = new Map<string, {
@@ -123,8 +133,13 @@ export class Game {
     this.createWalls();
     this.createPlayers();
     this.createBalls();
+    this.setupPoints();
     this.createUI();
     this.handlePhysicsCollision();
+  }
+
+  public setupPoints(){
+    this.points.reset();
   }
 
   public getApp(){
@@ -177,6 +192,7 @@ export class Game {
 
     this.createPlayers();
     this.createBalls();
+    this.setupPoints();
   }
 
   private destroyAreas(state: PassiveState){
@@ -316,9 +332,9 @@ export class Game {
 
     const p1AbilityCon: PlayerAbilityConstruct = {
       slots: new Map([
-        [ABILITY_SLOT.Ability1, new Ability(vanish)],
-        [ABILITY_SLOT.Ability2, new Ability(timeStop)],
-        [ABILITY_SLOT.Ability3, new Ability(waterOrb)],
+        [ABILITY_SLOT.Ability1, new Ability(supernova)],
+        [ABILITY_SLOT.Ability2, new Ability(thunderbolt)],
+        [ABILITY_SLOT.Ability3, new Ability(shadowCast)],
       ]),
     };
 
@@ -562,7 +578,7 @@ export class Game {
     this.pendingBalls.length = 0;
   }
 
-  private updateDeadBalls(){
+  private updateDeadBalls() {
     const deadBalls = this.balls.filter(b => !b.isAlive())
 
     for (const ball of deadBalls){
@@ -623,12 +639,37 @@ export class Game {
     this.UI.update(p1Health, p2Health);
   }
 
-  private updateDeath(){
+  private updateDeath(): DeadReturn {
+    const result: DeadReturn = {
+      roundOver: false,
+      deadPlayers: new Map<PLAYER_ID, boolean>,
+    }
+
     for (const player of this.players){
+      result.deadPlayers.set(player.getId(), false);
       if (player.getNormalHealth() <= 0){
-        this.resetRound();
-        break;
+        result.deadPlayers.set(player.getId(), true);
+        result.roundOver = true;
       }
+    }
+
+    return result;
+  }
+
+  private updatePoints(deathResult: DeadReturn){
+    for (const [key, value] of deathResult.deadPlayers.entries()){
+      if (!value){
+        this.points.addPoint(key);
+      }
+    }
+
+    if (this.points.getPoints(PLAYER_ID.P1) === ROUND_POINTS && 
+        this.points.getPoints(PLAYER_ID.P2) === ROUND_POINTS){
+      console.log("Draw");
+    } else if (this.points.getPoints(PLAYER_ID.P1) === ROUND_POINTS){
+      console.log("P1 Win");
+    } else if (this.points.getPoints(PLAYER_ID.P2) === ROUND_POINTS){
+      console.log("P2 Win");
     }
   }
 
@@ -656,7 +697,13 @@ export class Game {
  
     this.updateExplosion(state);
     this.updateUI();
-    this.updateDeath();
+    const deathResult = this.updateDeath();
+    if (deathResult.roundOver){
+      this.resetRound();
+      this.updatePoints(deathResult);
+    }
+
+
     this.updateDeadBalls();
     this.updateAreas(state);
     this.updateDeadAreas(state);

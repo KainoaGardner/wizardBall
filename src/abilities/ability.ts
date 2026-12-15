@@ -1,5 +1,5 @@
-import { PLAYER_ID } from '../player/player.ts';
 import { Game } from '../game.ts';
+import type { PLAYER_ID } from '../utils/global.ts';
 
 export interface AbilityState {
   game: Game,

@@ -11,7 +11,7 @@ import type { BasicBallState } from '../balls/types.ts';
 import type { InputKeys, InputMouse } from '../input/input.ts';
 
 import { createCircleTexture } from '../utils/texture.ts';
-import { FREEZE_TYPE, PIXELS_PER_UNIT, SLEEP_TYPE, TEAM_SIDE } from '../utils/global.ts';
+import { FREEZE_TYPE, PIXELS_PER_UNIT, PLAYER_ID, SLEEP_TYPE, TEAM_SIDE } from '../utils/global.ts';
 
 import { AbilityManager } from '../abilities/abilityManager';
 import { ABILITY_SLOT } from '../abilities/abilityManager';
@@ -44,10 +44,7 @@ export interface PlayerState {
   holdingId: number | null;
 }
 
-export enum PLAYER_ID {
-  P1,
-  P2,
-}
+
 
 export interface PlayerAbilityConstruct {
   slots: Map<ABILITY_SLOT, Ability>;

@@ -1,9 +1,9 @@
 import planck from 'planck';
 
-import { PLAYER_ID } from '../player/player.ts';
 import { Game } from '../game.ts';
 import type { Ball } from '../balls/ball.ts';
 import type { ABILITY_SLOT } from '../abilities/abilityManager.ts';
+import type { PLAYER_ID } from '../utils/global.ts';
 
 export interface PassiveState {
   game: Game,
