@@ -14,16 +14,14 @@ import { WaterBall } from './wizards/water.ts';
 
 export class BallFactory {
   private physics: Physics;
-  private app: Application;
   private ballId: number = 0;
   
   private spawnFireball: SpawnFireball;
   private explosions: Explosion[];
   private balls: Ball[];
 
-  constructor(physics: Physics, app: Application, spawnFireball: SpawnFireball, explosions: Explosion[], balls: Ball[]){
+  constructor(physics: Physics, spawnFireball: SpawnFireball, explosions: Explosion[], balls: Ball[]){
     this.physics = physics;
-    this.app = app;
     this.spawnFireball = spawnFireball;
     this.explosions = explosions;
     this.balls = balls;
@@ -34,29 +32,29 @@ export class BallFactory {
 
     switch (type) {
       case BALL_TYPE.Fire:
-        result = new Fireball(this.ballId, ball, ballTypeConst, this.physics, this.app);
+        result = new Fireball(this.ballId, ball, ballTypeConst, this.physics);
         break;
       case BALL_TYPE.FireInfused:
-        result = new FireInfusedBall(this.ballId, ball, ballTypeConst, this.physics, this.app, this.spawnFireball);
+        result = new FireInfusedBall(this.ballId, ball, ballTypeConst, this.physics, this.spawnFireball);
         break;
       case BALL_TYPE.ExplosionInfused:
-        result = new ExplosionInfusedBall(this.ballId, ball, ballTypeConst, this.physics, this.app, this.explosions, EXPLOSION_SIZE.Large, EXPLOSION_SIZE.Large);
+        result = new ExplosionInfusedBall(this.ballId, ball, ballTypeConst, this.physics, this.explosions, EXPLOSION_SIZE.Large, EXPLOSION_SIZE.Large);
         break;
       case BALL_TYPE.Wall:
-        result = new WallBall(this.ballId, ball, ballTypeConst, this.physics, this.app);
+        result = new WallBall(this.ballId, ball, ballTypeConst, this.physics);
         break;
       case BALL_TYPE.Colossus:
-        result = new ColossusBall(this.ballId, ball, ballTypeConst, this.physics, this.app);
+        result = new ColossusBall(this.ballId, ball, ballTypeConst, this.physics);
         break;
       case BALL_TYPE.Bolt:
-        result = new BoltBall(this.ballId, ball, ballTypeConst, this.physics, this.app);
+        result = new BoltBall(this.ballId, ball, ballTypeConst, this.physics);
         break;
       case BALL_TYPE.Water:
-        result = new WaterBall(this.ballId, ball, ballTypeConst, this.physics, this.app);
+        result = new WaterBall(this.ballId, ball, ballTypeConst, this.physics);
         break;
 
       default:
-        result = new Ball(this.ballId, ball, ballTypeConst, this.physics, this.app);
+        result = new Ball(this.ballId, ball, ballTypeConst, this.physics);
     }
 
     this.ballId++;

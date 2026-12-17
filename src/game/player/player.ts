@@ -45,7 +45,6 @@ export interface PlayerState {
 }
 
 
-
 export interface PlayerAbilityConstruct {
   slots: Map<ABILITY_SLOT, Ability>;
 }
@@ -68,8 +67,6 @@ export interface PlayerConstruct {
 
 export class Player {
   private id: PLAYER_ID;
-  private container: Container;
-  private sprite: Sprite;
   private body: planck.Body;
   private abilityManager: AbilityManager;
   private passiveManager: PassiveManager;
@@ -124,7 +121,6 @@ export class Player {
     abilities: PlayerAbilityConstruct,
     passives: PlayerPassiveConstruct,
     physics: Physics, 
-    app: Application,
   ) {
 
     this.id = p.id;
@@ -137,17 +133,6 @@ export class Player {
     this.resetHealth = p.health;
 
     this.side = p.side;
-
-    this.container = new Container();
-    this.container.x = p.x;
-    this.container.y = p.y;
-
-    this.container.zIndex = 1;
-
-    const circleTex = createCircleTexture(app, p.size, p.color);
-    this.sprite = new Sprite(circleTex);
-    this.sprite.anchor.set(0.5);
-    this.container.addChild(this.sprite);
 
     this.body = physics.createPlayerBody(p.x, p.y, p.size);
     this.airResist = p.airResist;
@@ -214,10 +199,6 @@ export class Player {
 
   public setHolding(ball: Ball | null){
     this.holding = ball;
-  }
-
-  public getContainer(){
-    return this.container;
   }
 
   public getBody(){
@@ -593,15 +574,6 @@ export class Player {
     this.passiveManager.update(state);
   }
 
-  public updateInvis(side: TEAM_SIDE){
-    if (side === this.side) return;
-    if (this.invisible){
-      this.sprite.visible = false;
-    } else {
-      this.sprite.visible = true;
-    }
-  }
-
   public updatePosHistory(){
     if (!this.abilityManager.hasAbility("revert")) return;
 
@@ -646,17 +618,8 @@ export class Player {
     this.catchBall(keyInput, state, game.getBalls());
   }
 
-  public updateRender() {
-    const pos = this.body.getPosition();
-
-    this.container.x = pos.x * PIXELS_PER_UNIT;
-    this.container.y = pos.y * PIXELS_PER_UNIT;
-  }
-
   public destory(physics: Physics): void {
     physics.getWorld().destroyBody(this.body);
-    this.container.destroy();
   }
-
 }
 

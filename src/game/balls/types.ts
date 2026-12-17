@@ -17,7 +17,6 @@ export interface BallState {
   y: number;
   vx: number;
   vy: number;
-  color: number;
   alive: boolean;
   type: BALL_TYPE;
   state: BALL_STATE;

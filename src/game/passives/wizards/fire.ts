@@ -21,7 +21,6 @@ import { PATH_SPAWN_PAUSE } from '../../areas/fire.ts';
 
 export const SCORCH_DAMAGE = 10;
 
-
 export const scorch: PassiveDefinition = {
   id: "scorch",
   name: "Scorch",

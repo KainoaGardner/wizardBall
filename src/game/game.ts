@@ -84,8 +84,6 @@ export interface DeadReturn {
 }
 
 export class Game {
-  private app: Application
-
   private players: Player[] = [];
   private balls: Ball[] = [];
   private pendingBalls: Ball[] = [];
@@ -99,7 +97,6 @@ export class Game {
   private points: Points = new Points();
   private roundPoints = ROUND_POINTS;
 
-  private worldContainer!: Container;
   private physics: Physics = new Physics();
   private input!: Input; 
   private remoteInputs = new Map<string, {
@@ -114,16 +111,12 @@ export class Game {
 
   private UI!: UI;
 
-  private accumulator = 0;
-
-  constructor(app: Application) {
-    this.app = app;
+  constructor() {
     this.setup();
   }
 
   private setup(){
     this.createNetwork();
-    this.createWorld();
 
     this.createBallCallbacks();
     this.createBallFactory();
@@ -135,16 +128,11 @@ export class Game {
     this.createPlayers();
     this.createBalls();
     this.setupPoints();
-    this.createUI();
     this.handlePhysicsCollision();
   }
 
   public setupPoints(){
     this.points.reset();
-  }
-
-  public getApp(){
-    return this.app;
   }
 
   public getPhysics(){
@@ -154,8 +142,7 @@ export class Game {
   private createBallFactory(){
     this.ballFactory = new BallFactory(
       this.physics,
-      this.app, 
-      (con, angle, color) => this.ballCallbacks.spawnFireball(con, angle, color), 
+      (con, angle) => this.ballCallbacks.spawnFireball(con, angle), 
       this.explosions,
       this.balls,
     );
@@ -164,10 +151,7 @@ export class Game {
   }
 
   private createAreaFactory(){
-    this.areaFactory = new AreaFactory(
-      this.app, 
-      this.getWorldContainer(), 
-    );
+    this.areaFactory = new AreaFactory();
 
     this.ballCallbacks.setBallFactory(this.ballFactory);
   }
@@ -222,66 +206,36 @@ export class Game {
     this.explosions.length = 0;
   }
 
-  private createUI(){
-    const p1 = this.players.find(p => p.getId() === PLAYER_ID.P1)!;
-    const p2 = this.players.find(p => p.getId() === PLAYER_ID.P2)!;
-
-    const hb1Con: HealthBarConstruct = {
-      x: -GAME_WIDTH / 2,
-      y: -GAME_HEIGHT / 2,
-      width: GAME_WIDTH / 2,
-      height: (GAME_HEIGHT - PLAY_HEIGHT) / 2,
-      color: p1.getColor(),
-      padding: HEALTH_BAR_PADDING,
-      dir: DIRECTION.Right,
-    }
-
-    const hb2Con: HealthBarConstruct = {
-      x: 0,
-      y: -GAME_HEIGHT / 2,
-      width: GAME_WIDTH / 2,
-      height: (GAME_HEIGHT - PLAY_HEIGHT) / 2,
-      color: p2.getColor(),
-      padding: HEALTH_BAR_PADDING,
-      dir: DIRECTION.Left,
-    }
-  
-    this.UI = new UI(hb1Con, hb2Con);
-    this.worldContainer.addChild(this.UI.getContainer())
-  }
+  // private createUI(){
+  //   const p1 = this.players.find(p => p.getId() === PLAYER_ID.P1)!;
+  //   const p2 = this.players.find(p => p.getId() === PLAYER_ID.P2)!;
+  //
+  //   const hb1Con: HealthBarConstruct = {
+  //     x: -GAME_WIDTH / 2,
+  //     y: -GAME_HEIGHT / 2,
+  //     width: GAME_WIDTH / 2,
+  //     height: (GAME_HEIGHT - PLAY_HEIGHT) / 2,
+  //     color: p1.getColor(),
+  //     padding: HEALTH_BAR_PADDING,
+  //     dir: DIRECTION.Right,
+  //   }
+  //
+  //   const hb2Con: HealthBarConstruct = {
+  //     x: 0,
+  //     y: -GAME_HEIGHT / 2,
+  //     width: GAME_WIDTH / 2,
+  //     height: (GAME_HEIGHT - PLAY_HEIGHT) / 2,
+  //     color: p2.getColor(),
+  //     padding: HEALTH_BAR_PADDING,
+  //     dir: DIRECTION.Left,
+  //   }
+  //
+  //   this.UI = new UI(hb1Con, hb2Con);
+  //   this.worldContainer.addChild(this.UI.getContainer())
+  // }
 
   private setupInput(){
-    this.input = new Input(this.app, this.worldContainer);
-    window.addEventListener("contextmenu", (event) => {
-        event.preventDefault();
-    });
-
-    this.app.canvas.addEventListener("dragstart", (event) => {
-        event.preventDefault();
-    });
-  }
-
-  private createWorld(){
-    const domContainer = document.getElementById('app')!;
-    domContainer.appendChild(this.app.canvas);
-  
-    this.worldContainer = new Container();
-    this.worldContainer.sortableChildren = true;
-    this.app.stage.addChild(this.worldContainer);
-    resizeWorld(this.worldContainer);
-  
-    window.addEventListener('resize', () => {
-      resizeWorld(this.worldContainer);
-    })
-  
-    const bg = new Sprite(Texture.WHITE);
-    bg.tint = 0xbdc3c7;
-    bg.x = -GAME_WIDTH / 2;
-    bg.y = -GAME_HEIGHT / 2;
-    bg.width = GAME_WIDTH;
-    bg.height = GAME_HEIGHT;
-    bg.zIndex = -1;
-    this.worldContainer.addChildAt(bg, 0);
+    this.input = new Input(app, this.worldContainer);
   }
 
   private createNetwork(){
@@ -375,12 +329,10 @@ export class Game {
       health: DEFAULT_HEALTH,
     }
   
-    const p1 = new Player(p1Con, p1AbilityCon, p1PassiveCon, this.physics, this.app);
-    this.worldContainer.addChild(p1.getContainer());
+    const p1 = new Player(p1Con, p1AbilityCon, p1PassiveCon, this.physics);
     this.players.push(p1);
   
-    const p2 = new Player(p2Con, p2AbilityCon, p2PassiveCon, this.physics, this.app);
-    this.worldContainer.addChild(p2.getContainer());
+    const p2 = new Player(p2Con, p2AbilityCon, p2PassiveCon, this.physics);
     this.players.push(p2);
 
     for (const player of this.players){
@@ -409,11 +361,6 @@ export class Game {
 
     ballCon.y = -GAME_HEIGHT / 4;
     const ball3 = this.ballFactory.createBall(BALL_TYPE.Normal, ballCon, NORMAL_BALL_TYPE_CONST); 
-
-
-    this.worldContainer.addChild(ball1.getContainer());
-    this.worldContainer.addChild(ball2.getContainer());
-    this.worldContainer.addChild(ball3.getContainer());
 
     this.balls.push(ball1)
     this.balls.push(ball2)
@@ -463,10 +410,6 @@ export class Game {
     return this.areaFactory;
   }
 
-  public getWorldContainer(){
-    return this.worldContainer;
-  }
-
   public getExplosion(){
     return this.explosions;
   }
@@ -503,7 +446,6 @@ export class Game {
         }
         ball = this.ballFactory.createBall(ballState.type, ballCon, NORMAL_BALL_TYPE_CONST);
 
-        this.worldContainer.addChild(ball.getContainer());
         this.balls.push(ball)
       };
 
@@ -574,7 +516,6 @@ export class Game {
   private updateNewBalls(){
     for (const ball of this.pendingBalls) {
       this.balls.push(ball);
-      this.worldContainer.addChild(ball.getContainer());
     }
     this.pendingBalls.length = 0;
   }
@@ -613,23 +554,17 @@ export class Game {
     }
   }
 
-  public update(time: Ticker){
-    const frameTime = Math.min(time.deltaMS / 1000, 0.25);
-    this.accumulator += frameTime;
+  public update(){
     const state: PassiveState = {
       game: this,
       playerId: 0,
     };
 
-    while (this.accumulator >= STEP){
-      if (this.network.getIsHost()){
-        this.updateHost(state, STEP);
-      } else{
-        this.updateClient(STEP);
-      }
-      this.accumulator -= STEP;
+    if (this.network.getIsHost()){
+      this.updateHost(state, STEP);
+    } else{
+      this.updateClient(STEP);
     }
-
   }
 
   private updateUI(){
@@ -690,7 +625,6 @@ export class Game {
     
       if (!input) continue;
       player.update(input.inputKeys, input.inputMouse, this, dt)
-      player.updateInvis(this.hostSide);
       if (input.inputKeys.reset) this.resetGame(state);
     }
 
@@ -724,27 +658,13 @@ export class Game {
       playerId: 0,
     };
 
-    for (const ball of this.balls){
-      ball.updateInvis(this.clientSide);
-    }
-
-    for (const player of this.players){
-      player.updateInvis(this.clientSide);
-    }
-
     this.updateDeadBalls();
     this.updateDeadAreas(state);
   }
   
   public render(){
-    for (const player of this.players){
-      player.updateRender();
-    }
-
     for (const ball of this.balls){
       ball.updateRender();
     }
-
-    this.UI.render();
   }
 }

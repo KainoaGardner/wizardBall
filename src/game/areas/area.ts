@@ -1,5 +1,3 @@
-import { Application, Container, Sprite } from 'pixi.js';
-import { createCircleTexture } from '../../renderer/texture.ts';
 import { PIXELS_PER_UNIT } from '../../utils/global.ts';
 import type { PassiveState } from '../passives/passive.ts';
 import type { Player } from '../player/player.ts';
@@ -21,7 +19,6 @@ export interface AreaState {
 export abstract class Area {
   private id: number;
   private size: number;
-  private color: number;
   private type: AREA_TYPE = AREA_TYPE.Unset;
   private lifetime: number = 0;
 
@@ -30,44 +27,22 @@ export abstract class Area {
 
   private alive: boolean = true;
 
-  private container: Container;
-  private sprite: Sprite;
-
   constructor(
     id: number,
     type: AREA_TYPE,
     x: number,
     y: number,
     size: number,
-    color: number,
     lifetime: number,
-    worldContainer: Container,
-    app: Application,
   ) {
 
     this.id = id;
     this.type = type;
     this.size = size;
-    this.color = color;
     this.lifetime = lifetime;
 
     this.x = x;
     this.y = y;
-
-    this.container = new Container();
-    this.container.x = x;
-    this.container.y = y;
-    this.container.zIndex = 0;
-
-    const circleTex = createCircleTexture(app, size, color);
-    this.sprite = new Sprite(circleTex);
-    this.sprite.anchor.set(0.5);
-    this.container.addChild(this.sprite);
-
-    worldContainer.addChild(this.container);
-
-    this.container.x = x * PIXELS_PER_UNIT;
-    this.container.y = y * PIXELS_PER_UNIT;
   }
 
   public isAlive(){
@@ -126,7 +101,6 @@ export abstract class Area {
   }
 
   public destroy(state: PassiveState): void {
-    this.container.destroy();
   }
 
   public update(state: PassiveState, players: Player[]){

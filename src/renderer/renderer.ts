@@ -1,5 +1,6 @@
 import { Application, Container } from "pixi.js";
 import type { Game } from "../game/game";
+import { resizeWorld } from "./world";
 
 export class Renderer {
   private app!: Application;
@@ -23,6 +24,10 @@ export class Renderer {
       antialias: true,
     })
 
+    this.app.canvas.addEventListener("dragstart", (event) => {
+        event.preventDefault();
+    });
+
     this.world = new Container();
 
     this.areas = new Container();
@@ -35,6 +40,13 @@ export class Renderer {
     this.world.addChild(this.balls);
     this.world.addChild(this.players);
     this.world.addChild(this.effects);
+
+    resizeWorld(this.world);
+
+    window.addEventListener('resize', () => {
+      resizeWorld(this.world);
+    })
+
 
     this.app.stage.addChild(this.world);
     this.app.stage.addChild(this.ui);

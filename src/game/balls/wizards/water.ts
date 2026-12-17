@@ -16,7 +16,7 @@ export const ABSORB_SQUARED_DIST = 0;
 export const ABSORB_AMOUNT = 0.25;
 
 export class WaterBall extends Ball {
-  constructor(id: number, ball: BallConstruct, ballTypeConst: BallTypeConstruct, physics: Physics, app: Application){
+  constructor(id: number, ball: BallConstruct, ballTypeConst: BallTypeConstruct, physics: Physics){
     super(
       id,
       ball,
@@ -29,7 +29,7 @@ export class WaterBall extends Ball {
         type: BALL_TYPE.Water,
       },
       physics,
-      app);
+    );
     
     const body = this.getBody();
     for (let fixture = body.getFixtureList(); fixture; fixture = fixture.getNext()) {

@@ -39,13 +39,22 @@ export class Input {
     y: 0,
   }
 
+  private app: Application;
+  private worldContainer : Container
+
   constructor(app: Application, worldContainer: Container) {
-    this.setupInput(app, worldContainer);
+    this.app = app;
+    this.worldContainer = worldContainer;
+    this.setupInput();
   }
 
-  private setupInput(app: Application, worldContainer: Container){
-    this.setupKeyInput()
-    this.setupMouseInput(app, worldContainer)
+  private setupInput(){
+    this.setupKeyInput();
+    this.setupMouseInput();
+
+    window.addEventListener("contextmenu", (event) => {
+        event.preventDefault();
+    });
   }
 
   private setupKeyInput(){
@@ -74,7 +83,7 @@ export class Input {
     });   
   }
 
-  private setupMouseInput(app: Application, worldContainer: Container){
+  private setupMouseInput(){
     window.addEventListener("mousedown", (event) => {
       this.onMouseDown(event);
     });
@@ -82,7 +91,7 @@ export class Input {
       this.onMouseUp(event);
     });
     window.addEventListener("mousemove", (event) => {
-      this.onMouseMove(event, app, worldContainer);
+      this.onMouseMove(event);
     });
   }
 
@@ -104,15 +113,15 @@ export class Input {
     }
   }
 
-  private onMouseMove (event: MouseEvent, app: Application, worldContainer: Container){
-    const rect = app.canvas.getBoundingClientRect(); 
+  private onMouseMove (event: MouseEvent){
+    const rect = this.app.canvas.getBoundingClientRect(); 
 
     const canvasPos = {
-      x: (event.clientX - rect.left) * (app.screen.width / rect.width),
-      y: (event.clientY - rect.top) * (app.screen.height / rect.height),
+      x: (event.clientX - rect.left) * (this.app.screen.width / rect.width),
+      y: (event.clientY - rect.top) * (this.app.screen.height / rect.height),
     }
 
-    const mousePos = worldContainer.toLocal(canvasPos);
+    const mousePos = this.worldContainer.toLocal(canvasPos);
     this.mousePos = mousePos;
   }
 

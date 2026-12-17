@@ -19,10 +19,10 @@ export class BallCallbacks {
     this.ballFactory = ballFactory;
   }
 
-  public spawnFireball = (ballCon: BallConstruct, angle: number, color: number): void => {
+  public spawnFireball = (ballCon: BallConstruct, angle: number): void => {
     for (let i = -1; i <= 1; i++){
       const ball = this.ballFactory.createBall(BALL_TYPE.Fire, ballCon, NORMAL_BALL_TYPE_CONST);
-      ball.throw(angle + i * SPAWN_FIREBALL_ANGLE, color);
+      ball.throw(angle + i * SPAWN_FIREBALL_ANGLE);
       this.pendingBall.push(ball);
     }
   }

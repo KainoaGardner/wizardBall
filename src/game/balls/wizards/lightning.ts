@@ -9,7 +9,7 @@ import { BALL_TYPE } from '../types.ts';
 import type { BallConstruct, BallTypeConstruct } from '../types.ts';
 
 export class BoltBall extends Ball {
-  constructor(id: number, ball: BallConstruct, ballTypeConst: BallTypeConstruct, physics: Physics, app: Application){
+  constructor(id: number, ball: BallConstruct, ballTypeConst: BallTypeConstruct, physics: Physics){
     super(
       id,
       ball,
@@ -22,6 +22,6 @@ export class BoltBall extends Ball {
         type: BALL_TYPE.Bolt,
       },
       physics,
-      app);
+    );
   }
 }

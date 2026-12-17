@@ -4,7 +4,7 @@ import type { Physics } from '../../../utils/physics.ts';
 
 import { PIXELS_PER_UNIT, TEAM_SIDE } from '../../../utils/global.ts';
 
-import { Ball,  } from '../ball.ts';
+import { Ball } from '../ball.ts';
 
 import { BALL_STATE, BALL_TYPE } from '../types.ts';
 import type { BallConstruct, BallTypeConstruct } from '../types.ts';
@@ -13,7 +13,6 @@ import type { Explosion } from '../../abilities/wizards/explosion.ts';
 export type SpawnFireball = (
   ballCon: BallConstruct,
   angle: number,
-  color: number,
 ) => void;
 
 
@@ -23,7 +22,7 @@ export const FIREBALL_LIFE_TIME = 60 * 1.5;
 export class FireInfusedBall extends Ball {
   spawnFireball: SpawnFireball;
 
-  constructor(id: number, ball: BallConstruct, ballTypeConst: BallTypeConstruct, physics: Physics, app: Application, spawnFireball: SpawnFireball){
+  constructor(id: number, ball: BallConstruct, ballTypeConst: BallTypeConstruct, physics: Physics, spawnFireball: SpawnFireball){
     super(
       id,
       ball,
@@ -36,7 +35,7 @@ export class FireInfusedBall extends Ball {
         type: BALL_TYPE.FireInfused,
       },
       physics,
-      app);
+    );
 
     this.spawnFireball = spawnFireball;
   }
@@ -53,14 +52,14 @@ export class FireInfusedBall extends Ball {
       side: side,
     }
 
-    this.spawnFireball(ballCon, angle, this.getColor());
+    this.spawnFireball(ballCon, angle);
   }
 }
 
 export class Fireball extends Ball {
   private lifeCounter = FIREBALL_LIFE_TIME;
 
-  constructor(id: number, ball: BallConstruct, ballTypeConst: BallTypeConstruct, physics: Physics, app: Application){
+  constructor(id: number, ball: BallConstruct, ballTypeConst: BallTypeConstruct, physics: Physics){
     super(
       id,
       ball,
@@ -73,11 +72,11 @@ export class Fireball extends Ball {
         type: BALL_TYPE.Fire,
       },
       physics,
-      app);
+    );
   }
 
-  public override update(dt: number){
-    super.update(dt); 
+  public override update(){
+    super.update(); 
     this.lifeCounter = Math.max(0, this.lifeCounter - 1);
     if (this.lifeCounter <= 0){
       this.kill();
@@ -91,7 +90,7 @@ export class ExplosionInfusedBall extends Ball {
   private explosionSize: number;
   private explosionForce: number;
 
-  constructor(id: number, ball: BallConstruct, ballTypeConst: BallTypeConstruct, physics: Physics, app: Application, explosions: Explosion[], explosionSize: number, explosionForce: number){
+  constructor(id: number, ball: BallConstruct, ballTypeConst: BallTypeConstruct, physics: Physics, explosions: Explosion[], explosionSize: number, explosionForce: number){
     super(
       id,
       ball,
@@ -104,7 +103,7 @@ export class ExplosionInfusedBall extends Ball {
         type: BALL_TYPE.ExplosionInfused,
       },
       physics,
-      app);
+    );
 
     this.explosions = explosions;
     this.explosionSize = explosionSize;

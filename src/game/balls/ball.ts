@@ -21,16 +21,11 @@ const PICKUP_COOLDOWN = 15;
 
 export class Ball {
   private id: number;
-  private container: Container;
-  private sprite: Sprite;
   private body: planck.Body;
 
   private type: BALL_TYPE;
   private size: number;
   private extraSize: number = 0;
-
-  private defaultColor: number;
-  private color: number;
 
   private state: BALL_STATE;
   protected side: TEAM_SIDE;
@@ -40,9 +35,6 @@ export class Ball {
 
   private damage: number;
   private extraDamage: number = 0;
-
-  // private burnDamage: number = 0;
-  // private collisionExplode: boolean = false;
 
   private speed: number;
   private extraSpeed: number = 0;
@@ -84,33 +76,18 @@ export class Ball {
     ball: BallConstruct,
     ballTypeConst: BallTypeConstruct,
     physics: Physics, 
-    app: Application,
   ) {
 
     this.id = id;
     this.type = ballTypeConst.type;
     this.size = ballTypeConst.size;
-    this.color = ballTypeConst.color;
-    this.defaultColor = ballTypeConst.color;
     this.state = ball.state;
     this.side = ball.side;
     this.speed = ballTypeConst.speed;
-
     this.damage = ballTypeConst.damage;
-
-    this.container = new Container();
-    this.container.x = ball.x;
-    this.container.y = ball.y;
-    this.container.zIndex = 1;
-
-    const circleTex = createCircleTexture(app, ballTypeConst.size, ballTypeConst.color);
-    this.sprite = new Sprite(circleTex);
-    this.sprite.anchor.set(0.5);
-    this.container.addChild(this.sprite);
 
     this.body = physics.createBallBody(ball.x, ball.y, ballTypeConst.size);
     this.airResist = ballTypeConst.airResist;
-
     this.body.setLinearDamping(ballTypeConst.airResist);
 
     this.resetX = ball.x / PIXELS_PER_UNIT;
@@ -165,10 +142,6 @@ export class Ball {
     }
     this.heldBy = null;
     this.lastHeld = null;
-  }
-
-  public getContainer(): Container {
-    return this.container;
   }
 
   public getState(){
@@ -255,9 +228,6 @@ export class Ball {
   }
 
   private updateSize(newSize: number){
-    const diaSize = newSize * 2;
-    this.sprite.scale.set(diaSize / this.sprite.texture.width);
-
     this.setPhysicsSize(newSize);
   }
 
@@ -366,7 +336,6 @@ export class Ball {
       y: pos.y,
       vx: vel.x,
       vy: vel.y,
-      color: this.color,
       type: this.type,
       alive: this.alive,
       state: this.state,
@@ -391,7 +360,6 @@ export class Ball {
   public setBallState(ballState: BallState, players: Player[]){
     this.setPosition(ballState.x, ballState.y);
     this.setVelocity(ballState.vx, ballState.vy);
-    this.setColor(ballState.color);
     this.alive = ballState.alive;
     this.state = ballState.state;
     this.side = ballState.side;
@@ -422,15 +390,6 @@ export class Ball {
     this.body.setLinearVelocity(new planck.Vec2(vx, vy));
   }
 
-  public getColor(){
-    return this.color;
-  }
-
-  private setColor(color: number){
-    this.color = color;
-    this.sprite.tint = this.color;
-  }
-
   public applyPickupcooldown(){
     this.pickupCooldown = PICKUP_COOLDOWN;
   }
@@ -450,10 +409,9 @@ export class Ball {
     this.kill();
   }
 
-  public pickup(player: Player, side: TEAM_SIDE, color: number){
+  public pickup(player: Player, side: TEAM_SIDE){
     this.side = side;
     this.state = BALL_STATE.Held;
-    this.setColor(color);
     this.applyPickupcooldown();
     this.heldBy = player;
     this.lastHeld = player;
@@ -476,22 +434,14 @@ export class Ball {
     if (this.freezeDuration <= 0) this.unfreeze();
   }
 
-  public updateInvis(side: TEAM_SIDE){
+  public updateInvis(){
     if (this.invisibleCount <= 0 && (this.state !== BALL_STATE.Held || !this.heldBy)) {
-      this.sprite.visible = true;
       this.invisible = false;
       return; 
     }
 
     if (this.invisibleCount > 0)
       this.invisibleCount--;
-
-    if (side === this.side) return;
-    if (this.invisible || this.invisibleCount > 0){
-      this.sprite.visible = false;
-    } else {
-      this.sprite.visible = true;
-    }
   }
 
   public updateParry(){
@@ -502,7 +452,7 @@ export class Ball {
     }
   }
 
-  public update(dt: number){
+  public update(){
     this.updateFreeze();
 
     if (this.sleep === SLEEP_TYPE.Ice) return;
@@ -530,7 +480,6 @@ export class Ball {
   public resetBall(){
     this.side = TEAM_SIDE.Neither;
     this.state = BALL_STATE.Neutral;
-    this.setColor(this.defaultColor);
     this.applyPickupcooldown();
     this.heldBy = null;
     this.lastHeld = null;
@@ -538,14 +487,6 @@ export class Ball {
     this.extraSpeed = 0;
     this.extraSize = 0;
     this.updateSize(this.getSize());
-  }
-
-  public updateRender() {
-    const pos = this.body.getPosition();
-
-    this.container.x = pos.x * PIXELS_PER_UNIT;
-    this.container.y = pos.y * PIXELS_PER_UNIT;
-    
   }
 
   public handleCollision(otherBody: planck.Body, state: PassiveState){
@@ -563,9 +504,8 @@ export class Ball {
     this.heldBy = null;
   }
 
-  public throw(angle: number, color: number){
+  public throw(angle: number){
     this.setState(BALL_STATE.Thrown);
-    this.setColor(color);
     this.heldBy = null;
 
     const direction = new planck.Vec2(Math.cos(angle), Math.sin(angle));
@@ -576,9 +516,8 @@ export class Ball {
     this.setFrozenVelocity(direction.x, direction.y);
   }
 
-  public parry(speed: number, angle: number, color: number, extraDamage: number){
+  public parry(speed: number, angle: number, extraDamage: number){
     this.setState(BALL_STATE.Thrown);
-    this.setColor(color);
     this.heldBy = null;
     this.parried = true;
     this.extraDamage += extraDamage;
@@ -591,7 +530,6 @@ export class Ball {
 
   public destory(physics: Physics): void {
     physics.getWorld().destroyBody(this.body);
-    this.container.destroy();
   }
 }
 

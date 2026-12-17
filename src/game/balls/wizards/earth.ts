@@ -14,7 +14,7 @@ export const WALL_LIFE_TIME = 10 * 60;
 export class WallBall extends Ball {
   private lifeCounter: number = WALL_LIFE_TIME;
 
-  constructor(id: number, ball: BallConstruct, ballTypeConst: BallTypeConstruct, physics: Physics, app: Application){
+  constructor(id: number, ball: BallConstruct, ballTypeConst: BallTypeConstruct, physics: Physics){
     super(
       id,
       ball,
@@ -27,14 +27,14 @@ export class WallBall extends Ball {
         type: BALL_TYPE.Wall,
       },
       physics,
-      app);
+    );
 
     const body = this.getBody();
     body.setType("static");
     this.setSleep(SLEEP_TYPE.Ice);
   }
 
-  public override update(dt: number){
+  public override update(){
     this.side = TEAM_SIDE.Neither;
 
     this.lifeCounter = Math.max(0, this.lifeCounter - 1);
@@ -46,7 +46,7 @@ export class WallBall extends Ball {
 }
 
 export class ColossusBall extends Ball {
-  constructor(id: number, ball: BallConstruct, ballTypeConst: BallTypeConstruct, physics: Physics, app: Application){
+  constructor(id: number, ball: BallConstruct, ballTypeConst: BallTypeConstruct, physics: Physics){
     super(
       id,
       ball,
@@ -59,6 +59,6 @@ export class ColossusBall extends Ball {
         type: BALL_TYPE.Colossus,
       },
       physics,
-      app);
+    );
   }
 }

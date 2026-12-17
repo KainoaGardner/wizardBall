@@ -20,13 +20,10 @@ export class FireArea extends Area{
     x: number,
     y: number,
     size: number,
-    color: number,
     lifetime: number,
     damage: number,
-    worldContainer: Container,
-    app: Application,
   ){
-    super(id, type, x, y, size, color, lifetime, worldContainer, app);
+    super(id, type, x, y, size, lifetime);
     this.damage = damage;
   }
 
