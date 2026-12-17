@@ -1,5 +1,5 @@
 import type { InputKeys, InputMouse } from "../input/input.ts"
-import type { GameStatePacket } from "../game.ts"
+import type { GameStatePacket } from "../game/game.ts"
 
 export interface RoleMessage { 
   type: "role",

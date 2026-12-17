@@ -1,6 +1,6 @@
 import planck from 'planck';
-import { Player } from '../player/player.ts';
-import { Ball } from '../balls/ball.ts';
+import { Player } from '../game/player/player.ts';
+import { Ball } from '../game/balls/ball.ts';
 
 import { PIXELS_PER_UNIT, STEP } from './global.ts';
 

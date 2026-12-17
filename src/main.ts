@@ -1,7 +1,7 @@
 import "./style.css";
 
 import { Application } from 'pixi.js';
-import { Game } from './game.ts';
+import { Game } from './game/game.ts';
 
 (async () => {
   const app = new Application();

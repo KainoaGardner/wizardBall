@@ -1,7 +1,7 @@
 import Peer from 'simple-peer';
 
 import type { InputPacket, ServerMessage, PeerMessage } from "./packets.ts"
-import type { GameStatePacket } from "../game.ts"
+import type { GameStatePacket } from "../game/game.ts"
 
 
 export class Network {
