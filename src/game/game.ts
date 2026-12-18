@@ -6,7 +6,6 @@ import { UI } from '../renderer/ui/ui.ts';
 import { Network } from "../server/network.ts";
 import { Physics } from '../utils/physics.ts';
 
-import { resizeWorld } from '../renderer/world.ts';
 import { Input } from '../input/input.ts';
 import type { InputKeys, InputMouse } from '../input/input.ts';
 
@@ -17,10 +16,6 @@ import { Ball } from './balls/ball.ts';
 
 import { BALL_TYPE, NORMAL_BALL_TYPE_CONST, BALL_STATE } from './balls/types.ts';
 import type { BallConstruct, BallState,  } from './balls/types.ts';
-
-import type { UIState } from '../renderer/ui/ui.ts';
-import { HEALTH_BAR_PADDING, DIRECTION } from '../renderer/ui/healthbar.ts';
-import type { HealthBarConstruct } from '../renderer/ui/healthbar.ts';
 
 import { GAME_WIDTH, GAME_HEIGHT, PLAY_WIDTH, PLAY_HEIGHT, PIXELS_PER_UNIT, WALL_THICKNESS, MID_WALL_THICKNESS, TEAM_SIDE, STEP, PLAYER_ID, ROUND_POINTS } from '../utils/global.ts';
 import { BallFactory } from './balls/ballFactory.ts';
@@ -75,7 +70,6 @@ export interface GameState {
   players: PlayerState[];
   balls: BallState[];
   areas: AreaState[];
-  ui: UIState;
 }
 
 export interface DeadReturn {
@@ -108,8 +102,6 @@ export class Game {
   private hostSide: TEAM_SIDE = TEAM_SIDE.Left;
   private clientSide: TEAM_SIDE = TEAM_SIDE.Right;
   private network!: Network;
-
-  private UI!: UI;
 
   constructor() {
     this.setup();
@@ -381,8 +373,6 @@ export class Game {
       areas: this.areas.map(area => {
         return area.getAreaState();
       }),
-
-      ui: this.UI.getUIState(),
     }
   }
 
@@ -469,9 +459,6 @@ export class Game {
 
       area.setAreaState(areaState);
     }
-
-
-    this.UI.setUIState(state.ui);
   }
 
   private handlePhysicsCollision(){
@@ -567,14 +554,6 @@ export class Game {
     }
   }
 
-  private updateUI(){
-    const p1 = this.players.find(p => p.getId() === PLAYER_ID.P1);
-    const p2 = this.players.find(p => p.getId() === PLAYER_ID.P2);
-    const p1Health = p1 ? p1.getNormalHealth() : 1.0;
-    const p2Health = p2 ? p2.getNormalHealth() : 1.0;
-    this.UI.update(p1Health, p2Health);
-  }
-
   private updateDeath(): DeadReturn {
     const result: DeadReturn = {
       roundOver: false,
@@ -611,8 +590,7 @@ export class Game {
 
   private updateHost(state: PassiveState, dt: number){
     for (const ball of this.balls){
-      ball.update(dt);
-      ball.updateInvis(this.hostSide);
+      ball.update();
     }
 
     for (const player of this.players){
@@ -631,7 +609,6 @@ export class Game {
     this.physics.update();
  
     this.updateExplosion(state);
-    this.updateUI();
     const deathResult = this.updateDeath();
     if (deathResult.roundOver){
       this.resetRound();
@@ -660,11 +637,5 @@ export class Game {
 
     this.updateDeadBalls();
     this.updateDeadAreas(state);
-  }
-  
-  public render(){
-    for (const ball of this.balls){
-      ball.updateRender();
-    }
   }
 }

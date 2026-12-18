@@ -57,6 +57,14 @@ export abstract class Area {
     return this.id;
   }
 
+  public getPosition(){
+    return {x: this.x, y: this.y};
+  }
+
+  public getSize(){
+    return this.size;
+  }
+
   public getAreaState(): AreaState {
     return {
       id: this.id,

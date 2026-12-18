@@ -10,6 +10,7 @@ function main(){
   const renderer = new Renderer();
   const game = new Game();
   const gameLoop = new GameLoop(game, renderer);
+
 }
 
 export class GameLoop {

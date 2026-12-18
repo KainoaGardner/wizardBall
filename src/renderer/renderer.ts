@@ -1,6 +1,9 @@
 import { Application, Container } from "pixi.js";
 import type { Game } from "../game/game";
 import { resizeWorld } from "./world";
+import { PlayerRenderer } from "./renderers/playerRenderer";
+import { BallRenderer } from "./renderers/ballRenderer";
+import { AreaRenderer } from "./renderers/areaRenderer";
 
 export class Renderer {
   private app!: Application;
@@ -12,7 +15,9 @@ export class Renderer {
   private effects!: Container;
   private ui!: Container;
 
-  // private playerRenders = new Map<string, PlayerRender>();
+  private playerRender!: PlayerRenderer;
+  private ballRender!: BallRenderer;
+  private areaRender!: AreaRenderer;
 
   async init(canvas: HTMLCanvasElement){
     this.app = new Application();
@@ -36,10 +41,16 @@ export class Renderer {
     this.effects = new Container();
     this.ui = new Container();
 
-    this.world.addChild(this.areas);
-    this.world.addChild(this.balls);
-    this.world.addChild(this.players);
-    this.world.addChild(this.effects);
+    this.world.addChild(
+      this.areas,
+      this.balls,
+      this.players,
+      this.effects,
+    );
+
+    this.playerRender = new PlayerRenderer(this.players);
+    this.ballRender = new BallRenderer(this.balls);
+    this.areaRender = new AreaRenderer(this.areas);
 
     resizeWorld(this.world);
 
@@ -52,10 +63,15 @@ export class Renderer {
     this.app.stage.addChild(this.ui);
   }
 
-  update(){
-    // for (const player of game.getPlayers().values()){
-    //   this.playerRenders.get(player.getId())?.update(player);
-    // }
+  update(game: Game){
+    this.playerRender.update(game.getPlayers());
+    this.ballRender.update(game.getBalls());
+    this.areaRender.update(game.getAreas());
+  }
 
+  destroy(){
+    this.playerRender.destroy();
+    this.ballRender.destroy();
+    this.areaRender.destroy();
   }
 }

@@ -465,6 +465,7 @@ export class Ball {
 
     const speed = this.body.getLinearVelocity().length();
 
+    this.updateInvis();
     this.aliveTime++;
 
     const knockbackImpulse = new planck.Vec2(this.knockbackSpeedX, this.knockbackSpeedY);
