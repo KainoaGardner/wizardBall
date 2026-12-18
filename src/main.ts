@@ -5,12 +5,12 @@ import { Game } from './game/game.ts';
 import { Renderer } from "./renderer/renderer.ts";
 import { STEP } from "./utils/global.ts";
 
-
 function main(){
   const renderer = new Renderer();
   const game = new Game();
   const gameLoop = new GameLoop(game, renderer);
 
+  gameLoop.init();
 }
 
 export class GameLoop {
@@ -25,7 +25,7 @@ export class GameLoop {
     this.renderer = renderer;
   }
 
-  private init(){
+  public init(){
     this.lastTime = performance.now();
     requestAnimationFrame(this.gameLoop);
   }
@@ -42,7 +42,7 @@ export class GameLoop {
       this.acc -= STEP;
     }
    
-    this.renderer.update(); 
+    this.renderer.update(this.game); 
     requestAnimationFrame(this.gameLoop);
   }
 }
