@@ -12,7 +12,10 @@ export class PlayerRenderer extends BaseRenderer<Player> {
 
   protected create(player: Player): Container {
     const size = player.getSize() * 2;
-    const sprite = new GameSprite(this.spriteManager.get("player"), size, size);
+    const sprite = new GameSprite(this.spriteManager.get("ball"), size, size);
+
+    const colorFilter = this.filterManager.createTint("color", player.getColor());
+    sprite.addFilter("color", colorFilter); 
 
     this.gameSprites.set(String(player.getId()), sprite);
 

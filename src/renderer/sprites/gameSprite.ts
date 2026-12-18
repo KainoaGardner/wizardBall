@@ -1,10 +1,12 @@
-import { AnimatedSprite, Rectangle, Sprite, Texture } from "pixi.js";
+import { AnimatedSprite, Filter, Rectangle, Sprite, Texture } from "pixi.js";
 import type { AnimationConfig, SpriteConfig } from "./spriteConfig";
 
 export class GameSprite {
   private config: SpriteConfig;
   private currAnimation!: string;
   private sprite!: Sprite | AnimatedSprite;
+
+  private filters: Map<string, Filter> = new Map<string, Filter>();
 
   private width: number;
   private height: number;
@@ -22,8 +24,6 @@ export class GameSprite {
     if (!animation){
       throw new Error(`Animation ${name} does not exist`);
     }
-
-    if (this.currAnimation === name) return;
 
     this.sprite?.destroy({
       texture: false,
@@ -51,6 +51,8 @@ export class GameSprite {
     } else {
       this.sprite = new Sprite(animation.texture);
     }
+    
+    this.updateFilters();
 
     this.sprite.width = this.width;
     this.sprite.height = this.height;
@@ -126,5 +128,21 @@ export class GameSprite {
 
     this.sprite.width = width;
     this.sprite.height = height;
+  }
+
+  public addFilter(id: string, filter: Filter): void {
+    if (this.filters.has(id)) return;
+
+    this.filters.set(id, filter);
+    this.updateFilters();
+  } 
+
+  public removeFilter(id: string): void {
+    this.filters.delete(id);
+    this.updateFilters();
+  }
+
+  private updateFilters(): void {
+    this.sprite.filters = this.filters.size > 0 ? [...this.filters.values()] : null;
   }
 }

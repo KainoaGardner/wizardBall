@@ -1,17 +1,21 @@
 import type { Container } from "pixi.js";
 import type { SpriteManager } from "../sprites/spriteManager";
 import type { GameSprite } from "../sprites/gameSprite";
+import type { FilterManager } from "../filters/filterManager";
 
 export abstract class BaseRenderer<T> {
   protected container: Container;
   protected spriteManager: SpriteManager;
+  protected filterManager: FilterManager;
+
   protected gameSprites: Map<string, GameSprite> = new Map();
 
   protected views: Map<string, Container> = new Map();
 
-  constructor(container: Container, spriteManager: SpriteManager){
+  constructor(container: Container, spriteManager: SpriteManager, filterManager: FilterManager){
     this.container = container;
     this.spriteManager = spriteManager;
+    this.filterManager = filterManager;
   }
 
   protected abstract create(objects: T): Container;

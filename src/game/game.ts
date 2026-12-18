@@ -310,14 +310,15 @@ export class Game {
       y: 0,
       state: BALL_STATE.Neutral,
       side: TEAM_SIDE.Neither,
+      color: null,
     }
 
     const ball1 = this.ballFactory.createBall(BALL_TYPE.Normal, ballCon, NORMAL_BALL_TYPE_CONST);
 
-    ballCon.y = GAME_HEIGHT / 4;
+    ballCon.y = GAME_HEIGHT / 5.15;
     const ball2 = this.ballFactory.createBall(BALL_TYPE.Normal, ballCon, NORMAL_BALL_TYPE_CONST); 
 
-    ballCon.y = -GAME_HEIGHT / 4;
+    ballCon.y = -GAME_HEIGHT / 5.15;
     const ball3 = this.ballFactory.createBall(BALL_TYPE.Normal, ballCon, NORMAL_BALL_TYPE_CONST); 
 
     this.balls.push(ball1)
@@ -395,6 +396,7 @@ export class Game {
           y: ballState.y,
           state: ballState.state,
           side: ballState.side,
+          color: null,
         }
         ball = this.ballFactory.createBall(ballState.type, ballCon, NORMAL_BALL_TYPE_CONST);
 

@@ -40,7 +40,7 @@ export class FireInfusedBall extends Ball {
     this.spawnFireball = spawnFireball;
   }
 
-  public override throw(angle: number){
+  public override throw(angle: number, color: number){
     this.kill();
     
     const pos = this.getPosition();
@@ -50,6 +50,7 @@ export class FireInfusedBall extends Ball {
       y: pos.y * PIXELS_PER_UNIT,
       state: BALL_STATE.Neutral,
       side: side,
+      color: color,
     }
 
     this.spawnFireball(ballCon, angle);

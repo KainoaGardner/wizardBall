@@ -61,13 +61,14 @@ export const firestorm: AbilityDefinition = {
       y: 0,
       state: BALL_STATE.Held,
       side: player.getSide(),
+      color: player.getColor(),
     }
 
     const infusedBall = state.game.getBallFactory().createBall(BALL_TYPE.FireInfused, infusedBallCon, NORMAL_BALL_TYPE_CONST); 
     state.game.getPendingBalls().push(infusedBall)
 
     player.setHolding(infusedBall)
-    infusedBall.pickup(player, player.getSide());
+    infusedBall.pickup(player, player.getSide(), player.getColor());
 
     return true;
   },
@@ -93,13 +94,14 @@ export const supernova: AbilityDefinition = {
       y: 0,
       state: BALL_STATE.Held,
       side: player.getSide(),
+      color: player.getColor(),
     }
 
     const infusedBall = state.game.getBallFactory().createBall(BALL_TYPE.ExplosionInfused, infusedBallCon, NORMAL_BALL_TYPE_CONST); 
     state.game.getPendingBalls().push(infusedBall)
 
     player.setHolding(infusedBall)
-    infusedBall.pickup(player, player.getSide());
+    infusedBall.pickup(player, player.getSide(), player.getColor());
 
     return true;
   },

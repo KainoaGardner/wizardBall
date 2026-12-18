@@ -12,13 +12,13 @@ export class BallRenderer extends BaseRenderer<Ball> {
 
   protected create(ball: Ball): Container {
     const size = ball.getSize() * 2;
-    const sprite = new GameSprite(this.spriteManager.get("player"), size, size);
+    const sprite = new GameSprite(this.spriteManager.get("ball"), size, size);
+
     this.gameSprites.set(String(ball.getId()), sprite);
 
     const view = new Container();
     view.addChild(sprite.getSprite());
     return view;
-
   }
 
   protected updateView(view: Container, ball: Ball): void {
@@ -28,6 +28,15 @@ export class BallRenderer extends BaseRenderer<Ball> {
 
     const sprite = this.getGameSprite(String(ball.getId()));
     if (!sprite) return;
+
+
+    const color = ball.getColor();
+    if (color){
+      const colorFilter = this.filterManager.createTint("color", color);
+      sprite.addFilter("color", colorFilter); 
+    } else {
+      sprite.removeFilter("color"); 
+    }
 
     if (sprite.isPlaying()) return;
 

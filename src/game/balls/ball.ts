@@ -30,6 +30,8 @@ export class Ball {
   private state: BALL_STATE;
   protected side: TEAM_SIDE;
 
+  private color: number | null = null;
+
   private heldBy: Player | null = null;
   private lastHeld: Player | null = null;
 
@@ -86,6 +88,8 @@ export class Ball {
     this.speed = ballTypeConst.speed;
     this.damage = ballTypeConst.damage;
 
+    this.color = ball.color;
+
     this.body = physics.createBallBody(ball.x, ball.y, ballTypeConst.size);
     this.airResist = ballTypeConst.airResist;
     this.body.setLinearDamping(ballTypeConst.airResist);
@@ -119,6 +123,7 @@ export class Ball {
       vy: 0,
       type: this.type,
       size: this.size,
+      color: this.color,
       extraSize: this.extraSize,
       damage: this.damage,
       extraDamage: this.extraDamage,
@@ -194,6 +199,10 @@ export class Ball {
 
   public getType(){
     return this.type;
+  }
+
+  public getColor(){
+    return this.color;
   }
 
   public getInvis(){
@@ -342,6 +351,7 @@ export class Ball {
       side: this.side,
       speed: this.speed,
       size: this.size,
+      color: this.color,
       invis: this.invisible,
       invisTime: this.invisibleCount,
       heldById: heldById,
@@ -375,6 +385,8 @@ export class Ball {
 
     this.damage = ballState.damage;
     this.extraDamage = ballState.extraDamage;
+
+    this.color = ballState.color;
   
     const heldBy = players.find(player => player.getId() === ballState.heldById);
     if (!heldBy) this.heldBy = null;
@@ -409,13 +421,14 @@ export class Ball {
     this.kill();
   }
 
-  public pickup(player: Player, side: TEAM_SIDE){
+  public pickup(player: Player, side: TEAM_SIDE, color: number){
     this.side = side;
     this.state = BALL_STATE.Held;
     this.applyPickupcooldown();
     this.heldBy = player;
     this.lastHeld = player;
     this.justGrabbed = true;
+    this.color = color;
   }
   
   private updatePickup(){
@@ -487,6 +500,7 @@ export class Ball {
     this.extraDamage = 0;
     this.extraSpeed = 0;
     this.extraSize = 0;
+    this.color = null;
     this.updateSize(this.getSize());
   }
 
@@ -503,11 +517,13 @@ export class Ball {
   
   public drop(){
     this.heldBy = null;
+    this.color = null;
   }
 
-  public throw(angle: number){
+  public throw(angle: number, color: number){
     this.setState(BALL_STATE.Thrown);
     this.heldBy = null;
+    this.color = color;
 
     const direction = new planck.Vec2(Math.cos(angle), Math.sin(angle));
     direction.normalize();
@@ -517,11 +533,13 @@ export class Ball {
     this.setFrozenVelocity(direction.x, direction.y);
   }
 
-  public parry(speed: number, angle: number, extraDamage: number){
+  public parry(speed: number, angle: number, extraDamage: number, color: number){
     this.setState(BALL_STATE.Thrown);
     this.heldBy = null;
     this.parried = true;
     this.extraDamage += extraDamage;
+
+    this.color = color;
 
     const direction = new planck.Vec2(Math.cos(angle), Math.sin(angle));
     direction.normalize();

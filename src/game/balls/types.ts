@@ -21,6 +21,7 @@ export interface BallState {
   type: BALL_TYPE;
   state: BALL_STATE;
   side: TEAM_SIDE;
+  color: number | null;
   size: number;
   extraSize: number;
   speed: number,
@@ -41,6 +42,8 @@ export interface BasicBallState {
   vy: number;
   type: BALL_TYPE;
 
+  color: number | null;
+
   size: number;
   extraSize: number;
 
@@ -56,6 +59,7 @@ export interface BallConstruct {
   y: number,
   state: BALL_STATE,
   side: TEAM_SIDE,
+  color: number | null,
 }
 
 export interface BallTypeConstruct {
