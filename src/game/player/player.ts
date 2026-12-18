@@ -408,7 +408,7 @@ export class Player {
     this.passiveManager.onCatch(state, caughtBall);
 
     this.holding = caughtBall;
-    this.holding.pickup(this, this.side, this.color);
+    this.holding.pickup(this, this.side);
 
   }
 
@@ -419,7 +419,7 @@ export class Player {
     if (ball.getState() === BALL_STATE.Thrown && ball.getSide() !== this.side) return;
     if (!ball.canPickup()) return;
 
-    ball.pickup(this, this.side, this.color);
+    ball.pickup(this, this.side);
     this.holding = ball;
 
     if (this.invisible){
@@ -442,7 +442,7 @@ export class Player {
     
     const ball = this.holding;
     this.holding = null;
-    ball.throw(this.body.getAngle(), this.color);
+    ball.throw(this.body.getAngle());
     this.passiveManager.onThrow(state, ball)
 
     this.setLastThrow(ball);

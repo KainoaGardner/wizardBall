@@ -1,17 +1,26 @@
 import type { Container } from "pixi.js";
+import type { SpriteManager } from "../sprites/spriteManager";
+import type { GameSprite } from "../sprites/gameSprite";
 
 export abstract class BaseRenderer<T> {
   protected container: Container;
+  protected spriteManager: SpriteManager;
+  protected gameSprites: Map<string, GameSprite> = new Map();
 
   protected views: Map<string, Container> = new Map();
 
-  constructor(container: Container){
+  constructor(container: Container, spriteManager: SpriteManager){
     this.container = container;
+    this.spriteManager = spriteManager;
   }
 
   protected abstract create(objects: T): Container;
   protected abstract getId(object: T): string;
   protected abstract updateView(view: Container, object: T): void;
+
+  protected getGameSprite(id: string): GameSprite | undefined {
+    return this.gameSprites.get(id);
+  }
 
   public update(objects: Iterable<T>): void{
     const aliveIds = new Set<string>();
@@ -40,9 +49,12 @@ export abstract class BaseRenderer<T> {
     }
   }
 
-
   public destroy(): void {
-    this.container.destroy({children: true})
+    for (const view of this.views.values()){
+      view.destroy(({children: true}));
+    }
+
     this.views.clear();
+    this.gameSprites.clear();
   }
 }

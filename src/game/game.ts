@@ -63,7 +63,6 @@ export interface GameStatePacket {
   players: PlayerState[];
   balls: BallState[];
   areas: AreaState[];
-  ui: UIState;
 }
 
 export interface GameState {
@@ -92,30 +91,30 @@ export class Game {
   private roundPoints = ROUND_POINTS;
 
   private physics: Physics = new Physics();
-  private input!: Input; 
+  private input: Input;
+  private network: Network;
   private remoteInputs = new Map<string, {
     inputKeys: InputKeys;
     inputMouse: InputMouse;
   }>();
 
-
   private hostSide: TEAM_SIDE = TEAM_SIDE.Left;
   private clientSide: TEAM_SIDE = TEAM_SIDE.Right;
-  private network!: Network;
 
-  constructor() {
+  constructor(input: Input, network: Network) {
+    this.input = input;
+    this.network = network;
     this.setup();
   }
 
   private setup(){
-    this.createNetwork();
+    this.setupNetworkCallbacks();
 
     this.createBallCallbacks();
     this.createBallFactory();
 
     this.createAreaFactory();
 
-    this.setupInput();
     this.createWalls();
     this.createPlayers();
     this.createBalls();
@@ -198,40 +197,7 @@ export class Game {
     this.explosions.length = 0;
   }
 
-  // private createUI(){
-  //   const p1 = this.players.find(p => p.getId() === PLAYER_ID.P1)!;
-  //   const p2 = this.players.find(p => p.getId() === PLAYER_ID.P2)!;
-  //
-  //   const hb1Con: HealthBarConstruct = {
-  //     x: -GAME_WIDTH / 2,
-  //     y: -GAME_HEIGHT / 2,
-  //     width: GAME_WIDTH / 2,
-  //     height: (GAME_HEIGHT - PLAY_HEIGHT) / 2,
-  //     color: p1.getColor(),
-  //     padding: HEALTH_BAR_PADDING,
-  //     dir: DIRECTION.Right,
-  //   }
-  //
-  //   const hb2Con: HealthBarConstruct = {
-  //     x: 0,
-  //     y: -GAME_HEIGHT / 2,
-  //     width: GAME_WIDTH / 2,
-  //     height: (GAME_HEIGHT - PLAY_HEIGHT) / 2,
-  //     color: p2.getColor(),
-  //     padding: HEALTH_BAR_PADDING,
-  //     dir: DIRECTION.Left,
-  //   }
-  //
-  //   this.UI = new UI(hb1Con, hb2Con);
-  //   this.worldContainer.addChild(this.UI.getContainer())
-  // }
-
-  private setupInput(){
-    this.input = new Input(app, this.worldContainer);
-  }
-
-  private createNetwork(){
-    this.network = new Network("ws://localhost:3000", "room1");
+  private setupNetworkCallbacks(){
     this.network.onConnect = () => {
       console.log("Connected to peer!");
     }
@@ -402,10 +368,6 @@ export class Game {
 
   public getExplosion(){
     return this.explosions;
-  }
-
-  public getInput(){
-    return this.input;
   }
 
   private applyGameState(state: GameState){

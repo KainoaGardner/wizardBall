@@ -13,7 +13,6 @@ export class AreaRenderer extends BaseRenderer<Area> {
     const view = new Container();
     const sprite = new Sprite(Texture.WHITE);
 
-    sprite.anchor.set(0.5);
     sprite.width = area.getSize();
     sprite.height = area.getSize();
 

@@ -4,9 +4,14 @@ import { resizeWorld } from "./world";
 import { PlayerRenderer } from "./renderers/playerRenderer";
 import { BallRenderer } from "./renderers/ballRenderer";
 import { AreaRenderer } from "./renderers/areaRenderer";
+import { AssetManager } from "./sprites/assetManager";
+import { SpriteManager } from "./sprites/spriteManager";
 
 export class Renderer {
   private app!: Application;
+
+  private assets!: AssetManager;
+  private spriteManager!: SpriteManager;
 
   private world!: Container;
   private areas!: Container;
@@ -19,15 +24,20 @@ export class Renderer {
   private ballRender!: BallRenderer;
   private areaRender!: AreaRenderer;
 
-  async init(canvas: HTMLCanvasElement){
+  public async init(){
     this.app = new Application();
 
+    this.assets = new AssetManager();
+    await this.assets.load();
+    this.initSpriteManage(); 
+
     await this.app.init({
-      canvas,
       resizeTo: window,
-      background: 0x000000,
+      background: 0x222222,
       antialias: true,
     })
+
+    document.getElementById('app')!.appendChild(this.app.canvas);
 
     this.app.canvas.addEventListener("dragstart", (event) => {
         event.preventDefault();
@@ -48,9 +58,9 @@ export class Renderer {
       this.effects,
     );
 
-    this.playerRender = new PlayerRenderer(this.players);
-    this.ballRender = new BallRenderer(this.balls);
-    this.areaRender = new AreaRenderer(this.areas);
+    this.playerRender = new PlayerRenderer(this.players, this.spriteManager);
+    this.ballRender = new BallRenderer(this.balls, this.spriteManager);
+    this.areaRender = new AreaRenderer(this.areas, this.spriteManager);
 
     resizeWorld(this.world);
 
@@ -63,15 +73,35 @@ export class Renderer {
     this.app.stage.addChild(this.ui);
   }
 
-  update(game: Game){
+  public getApp(): Application {
+    return this.app;
+  }
+
+  public getWorld(): Container {
+    return this.world;
+  }
+
+  public update(game: Game){
     this.playerRender.update(game.getPlayers());
     this.ballRender.update(game.getBalls());
     this.areaRender.update(game.getAreas());
   }
 
-  destroy(){
+  public destroy(){
     this.playerRender.destroy();
     this.ballRender.destroy();
     this.areaRender.destroy();
+  }
+
+  private initSpriteManage(){
+    this.spriteManager = new SpriteManager(this.assets);
+    this.spriteManager.create(
+      "player", 
+      { idle: {
+        textureId: "playerIdle",
+        animated: false,
+        loop: false },
+      },
+      "idle");
   }
 }

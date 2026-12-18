@@ -50,3 +50,30 @@ export class UI {
   }
 
 }
+  // private createUI(){
+  //   const p1 = this.players.find(p => p.getId() === PLAYER_ID.P1)!;
+  //   const p2 = this.players.find(p => p.getId() === PLAYER_ID.P2)!;
+  //
+  //   const hb1Con: HealthBarConstruct = {
+  //     x: -GAME_WIDTH / 2,
+  //     y: -GAME_HEIGHT / 2,
+  //     width: GAME_WIDTH / 2,
+  //     height: (GAME_HEIGHT - PLAY_HEIGHT) / 2,
+  //     color: p1.getColor(),
+  //     padding: HEALTH_BAR_PADDING,
+  //     dir: DIRECTION.Right,
+  //   }
+  //
+  //   const hb2Con: HealthBarConstruct = {
+  //     x: 0,
+  //     y: -GAME_HEIGHT / 2,
+  //     width: GAME_WIDTH / 2,
+  //     height: (GAME_HEIGHT - PLAY_HEIGHT) / 2,
+  //     color: p2.getColor(),
+  //     padding: HEALTH_BAR_PADDING,
+  //     dir: DIRECTION.Left,
+  //   }
+  //
+  //   this.UI = new UI(hb1Con, hb2Con);
+  //   this.worldContainer.addChild(this.UI.getContainer())
+  // }

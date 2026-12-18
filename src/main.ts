@@ -1,15 +1,20 @@
 import "./style.css";
 
-import { Application } from 'pixi.js';
 import { Game } from './game/game.ts';
 import { Renderer } from "./renderer/renderer.ts";
+import { Input } from "./input/input.ts";
+import { Network } from "./server/network.ts";
 import { STEP } from "./utils/global.ts";
 
-function main(){
+async function main(){
   const renderer = new Renderer();
-  const game = new Game();
-  const gameLoop = new GameLoop(game, renderer);
+  await renderer.init();
 
+  const input = new Input(renderer.getApp(), renderer.getWorld());
+  const network = new Network("ws://localhost:3000", "room1");
+  const game = new Game(input, network);
+
+  const gameLoop = new GameLoop(game, renderer);
   gameLoop.init();
 }
 
@@ -33,16 +38,18 @@ export class GameLoop {
   private gameLoop = () => {
     const now = performance.now();
     const delta = (now - this.lastTime) / 1000;
-  
+
     this.lastTime = now;
     this.acc += delta;
-  
+
     while (this.acc >= STEP){
       this.game.update();
       this.acc -= STEP;
     }
-   
-    this.renderer.update(this.game); 
+
+    this.renderer.update(this.game);
     requestAnimationFrame(this.gameLoop);
   }
 }
+
+main();
